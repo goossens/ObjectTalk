@@ -19,19 +19,25 @@
 //	Icon codepoints
 //
 
-static constexpr FileSelector::CodePoint folder = u8"\uf101";
-static constexpr FileSelector::CodePoint file = u8"\uf102";
-static constexpr FileSelector::CodePoint fileWord = u8"\uf103";
-static constexpr FileSelector::CodePoint fileVideo = u8"\uf104";
-static constexpr FileSelector::CodePoint filePowerpoint = u8"\uf105";
-static constexpr FileSelector::CodePoint fileMusic = u8"\uf106";
-static constexpr FileSelector::CodePoint fileImage = u8"\uf107";
-static constexpr FileSelector::CodePoint fileExcel = u8"\uf108";
-static constexpr FileSelector::CodePoint fileDocument = u8"\uf109";
-static constexpr FileSelector::CodePoint fileDelimited = u8"\uf10a";
-static constexpr FileSelector::CodePoint fileCog = u8"\uf10b";
-static constexpr FileSelector::CodePoint fileCode = u8"\uf10c";
-static constexpr FileSelector::CodePoint fileChart = u8"\uf10d";
+#if (defined(_MSVC_LANG) && _MSVC_LANG >= 202002L) || (__cplusplus >= 202002L)
+	using CodePoint = const char8_t*;
+#else
+	using CodePoint = const char*;
+#endif
+
+static constexpr CodePoint folder = u8"\uf101";
+static constexpr CodePoint file = u8"\uf102";
+static constexpr CodePoint fileWord = u8"\uf103";
+static constexpr CodePoint fileVideo = u8"\uf104";
+static constexpr CodePoint filePowerpoint = u8"\uf105";
+static constexpr CodePoint fileMusic = u8"\uf106";
+static constexpr CodePoint fileImage = u8"\uf107";
+static constexpr CodePoint fileExcel = u8"\uf108";
+static constexpr CodePoint fileDocument = u8"\uf109";
+static constexpr CodePoint fileDelimited = u8"\uf10a";
+static constexpr CodePoint fileCog = u8"\uf10b";
+static constexpr CodePoint fileCode = u8"\uf10c";
+static constexpr CodePoint fileChart = u8"\uf10d";
 
 
 //
@@ -230,6 +236,34 @@ static uint8_t iconData[2992] = {
 
 
 //
+//	renderIconGlyph
+//
+
+static void renderIconGlyph(ImDrawList* drawList, ImVec2 pos, float scale, CodePoint codepoint) {
+	static ImFont* font = nullptr;
+
+	if (!font) {
+		ImFontConfig config;
+		std::copy_n("Icons", 6, config.Name);
+		config.FontDataOwnedByAtlas = false;
+
+		font = ImGui::GetIO().Fonts->AddFontFromMemoryTTF(
+			static_cast<void*>(iconData),
+			static_cast<int>(sizeof(iconData)),
+			0.0f,
+			&config);
+	}
+
+	drawList->AddText(
+		font,
+		ImGui::GetStyle().FontSizeBase * scale,
+		pos,
+		ImGui::GetColorU32(ImGuiCol_TextDisabled),
+		reinterpret_cast<const char*>(codepoint));
+}
+
+
+//
 //	FileSelector::renderFile
 //
 
@@ -270,7 +304,7 @@ void FileSelector::renderFile(ImDrawList* drawList, ImVec2 pos, float scale, con
 		codepoint = icons[extension];
 	}
 
-	renderIcon(drawList, pos, scale, codepoint);
+	renderIconGlyph(drawList, pos, scale, codepoint);
 }
 
 
@@ -279,33 +313,5 @@ void FileSelector::renderFile(ImDrawList* drawList, ImVec2 pos, float scale, con
 //
 
 void FileSelector::renderFolder(ImDrawList* drawList, ImVec2 pos, float scale) {
-	renderIcon(drawList, pos, scale, folder);
-}
-
-
-//
-//	FileSelector::renderIcon
-//
-
-void FileSelector::renderIcon(ImDrawList* drawList, ImVec2 pos, float scale, CodePoint codepoint) {
-	static ImFont* font = nullptr;
-
-	if (!font) {
-		ImFontConfig config;
-		std::copy_n("Icons", 6, config.Name);
-		config.FontDataOwnedByAtlas = false;
-
-		font = ImGui::GetIO().Fonts->AddFontFromMemoryTTF(
-			static_cast<void*>(iconData),
-			static_cast<int>(sizeof(iconData)),
-			0.0f,
-			&config);
-	}
-
-	drawList->AddText(
-		font,
-		ImGui::GetStyle().FontSizeBase * scale,
-		pos,
-		ImGui::GetColorU32(ImGuiCol_TextDisabled),
-		reinterpret_cast<const char*>(codepoint));
+	renderIconGlyph(drawList, pos, scale, folder);
 }

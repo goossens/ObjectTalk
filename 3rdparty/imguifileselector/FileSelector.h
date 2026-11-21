@@ -283,12 +283,6 @@ public:
 #endif
 	}
 
-#if (defined(_MSVC_LANG) && _MSVC_LANG >= 202002L) || (__cplusplus >= 202002L)
-	using CodePoint = const char8_t*;
-#else
-	using CodePoint = const char*;
-#endif
-
 private:
 	// configuration
 	Labels labels = {
@@ -540,8 +534,10 @@ private:
 	std::string saveAsString;
 	std::string filterString;
 	std::filesystem::path nextPath;
+	std::filesystem::path nextSelection;
 	bool refreshListings = false;
 	bool scrollToRight = false;
+	bool virtualOK = false;
 
 	// local functions
 	bool openDialog(Mode mode, std::function<void()> accessoryView, float avHeight);
@@ -554,9 +550,10 @@ private:
 	void renderHeader();
 	void renderIconView(ImVec2 size);
 	void renderListView(ImVec2 size);
-	void renderColumnsView(ImVec2 size);
+	void renderColumnView(ImVec2 size);
 	void renderIcon(const IconData& data);
 	void renderEntryContextMenu(Entry& entry);
+	void renderListingContextMenu();
 	void renderActionButtons();
 
 	void renderPopups();
@@ -588,8 +585,8 @@ private:
 
 	static void renderFile(ImDrawList* drawList, ImVec2 pos, float scale, const std::string& extension);
 	static void renderFolder(ImDrawList* drawList, ImVec2 pos, float scale);
-	static void renderIcon(ImDrawList* drawList, ImVec2 pos, float scale, CodePoint codepoint);
 
+	void selectEntry(const std::filesystem::path& path);
 	void selectEntry(Entry& entry);
 	void unSelectEntry(Entry& entry);
 	void toggleEntrySelection(Entry& entry);

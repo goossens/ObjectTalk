@@ -5,7 +5,7 @@
 #	For a copy, see <https://opensource.org/licenses/MIT>.
 
 
-import glob, os, shutil, sys
+import os, shutil, sys
 
 destination = "../../../ImGuiFileSelector/"
 

@@ -32,7 +32,7 @@ struct TextEditorCs {
 		re2c:api:style = free-form;
 		re2c:define:YYCTYPE = ImWchar;
 		re2c:define:YYPEEK = "i < end ? *i : 0";
-		re2c:define:YYSKIP = "++i;";
+		re2c:define:YYSKIP = "i++;";
 		re2c:define:YYBACKUP = "marker = i;";
 		re2c:define:YYRESTORE = "i = marker;";
 		re2c:define:YYLESSTHAN = "i >= end";
@@ -71,7 +71,7 @@ struct TextEditorCs {
 		re2c:api:style = free-form;
 		re2c:define:YYCTYPE = ImWchar;
 		re2c:define:YYPEEK = "i < end ? *i : 0";
-		re2c:define:YYSKIP = "++i;";
+		re2c:define:YYSKIP = "i++;";
 		re2c:define:YYBACKUP = "marker = i;";
 		re2c:define:YYRESTORE = "i = marker;";
 		re2c:define:YYLESSTHAN = "i >= end";

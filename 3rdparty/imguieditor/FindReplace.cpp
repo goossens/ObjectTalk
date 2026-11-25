@@ -343,6 +343,8 @@ void TextEditor::replaceTextInCurrentCursor(const std::string_view& text) {
 	const DocPos newEnd = insertText(transaction, start, text);
 	cursor->update(newEnd, false);
 	cursors.adjustForInsert(cursor, start, newEnd);
+	makeCursorVisible();
+	autocomplete.cancel();
 
 	endTransaction(transaction);
 }
@@ -356,6 +358,8 @@ void TextEditor::replaceTextInAllCursors(const std::string_view& text) {
 	const auto transaction = startTransaction();
 	insertTextIntoAllCursors(transaction, text);
 	endTransaction(transaction);
+	makeCursorVisible();
+	autocomplete.cancel();
 }
 
 
@@ -369,6 +373,8 @@ void TextEditor::replaceSectionText(const DocPos& start, const DocPos& end, cons
 	const auto newEnd = insertText(transaction, start, text);
 	cursors.clearAdditional();
 	cursors.getMain().update(newEnd, newEnd);
+	makeCursorVisible();
+	autocomplete.cancel();
 	endTransaction(transaction);
 }
 
@@ -382,6 +388,43 @@ void TextEditor::insertSectionText(DocPos pos, const std::string_view& text) {
 	const auto newEnd = insertText(transaction, pos, text);
 	cursors.clearAdditional();
 	cursors.getMain().update(newEnd, newEnd);
+	makeCursorVisible();
+	autocomplete.cancel();
+	endTransaction(transaction);
+}
+
+
+//
+//	TextEditor::applyChanges
+//
+
+void TextEditor::applyChanges(const std::vector<Change>& changes, std::optional<DocPos> cursorPos) {
+	const auto transaction = startTransaction();
+	DocPos lastCursorPos;
+
+	for (auto& change : changes) {
+		if (change.insert) {
+			lastCursorPos = insertText(transaction, normalizePos(change.start), change.text);
+
+		} else {
+			const auto begin = normalizePos(change.start);
+			const auto end = normalizePos(change.end);
+
+			if (begin < end) {
+				deleteText(transaction, begin, end);
+				lastCursorPos = begin;
+			}
+		}
+	}
+
+	if (!transaction->empty()) {
+		cursors.clearAdditional();
+		const auto newCursorPos = cursorPos ? *cursorPos : lastCursorPos;
+		cursors.getMain().update(newCursorPos, newCursorPos);
+		makeCursorVisible();
+		autocomplete.cancel();
+	}
+
 	endTransaction(transaction);
 }
 

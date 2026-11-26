@@ -398,7 +398,7 @@ void TextEditor::insertSectionText(DocPos pos, const std::string_view& text) {
 //	TextEditor::applyChanges
 //
 
-void TextEditor::applyChanges(const std::vector<Change>& changes, std::optional<DocPos> cursorPos) {
+void TextEditor::applyChanges(const Changes& changes, std::optional<DocPos> cursorPos) {
 	const auto transaction = startTransaction();
 	DocPos lastCursorPos;
 

@@ -37,48 +37,12 @@ void TextEditor::Cursor::grow(DocPos position) {
 
 
 //
-//	TextEditor::Cursor::adjustCoordinateForInsert
-//
-
-TextEditor::DocPos TextEditor::Cursor::adjustCoordinateForInsert(DocPos position, DocPos insertStart, DocPos insertEnd) {
-	if (position.line == insertStart.line) {
-		position.index += insertEnd.index - insertStart.index;
-	}
-
-	position.line += insertEnd.line - insertStart.line;
-	return position;
-}
-
-
-//
 //	TextEditor::Cursor::adjustForInsert
 //
 
 void TextEditor::Cursor::adjustForInsert(DocPos insertStart, DocPos insertEnd) {
-	start = adjustCoordinateForInsert(start, insertStart, insertEnd);
-	end = adjustCoordinateForInsert(end, insertStart, insertEnd);
-}
-
-
-//
-//	TextEditor::Cursor::adjustCoordinateForDelete
-//
-
-TextEditor::DocPos TextEditor::Cursor::adjustCoordinateForDelete(DocPos position, DocPos deleteStart, DocPos deleteEnd) {
-	if (deleteStart.line == deleteEnd.line) {
-		if (position.line == deleteEnd.line) {
-			position.index -= deleteEnd.index - deleteStart.index;
-		}
-
-	} else {
-		position.line -= deleteEnd.line - deleteStart.line;
-
-		if (position.line == deleteEnd.line) {
-			position.index -= deleteEnd.index;
-		}
-	}
-
-	return position;
+	start = adjustPosForInsert(start, insertStart, insertEnd);
+	end = adjustPosForInsert(end, insertStart, insertEnd);
 }
 
 
@@ -87,8 +51,8 @@ TextEditor::DocPos TextEditor::Cursor::adjustCoordinateForDelete(DocPos position
 //
 
 void TextEditor::Cursor::adjustForDelete(DocPos deleteStart, DocPos deleteEnd) {
-	start = adjustCoordinateForDelete(start, deleteStart, deleteEnd);
-	end = adjustCoordinateForDelete(end, deleteStart, deleteEnd);
+	start = adjustPosForDelete(start, deleteStart, deleteEnd);
+	end = adjustPosForDelete(end, deleteStart, deleteEnd);
 }
 
 

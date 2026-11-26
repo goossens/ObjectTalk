@@ -1719,6 +1719,78 @@ bool TextEditor::isDocPosVisible(DocPos docPos) const {
 
 
 //
+//	TextEditor::adjustPosForInsert
+//
+
+TextEditor::DocPos TextEditor::adjustPosForInsert(DocPos pos, const std::string_view& text) {
+	auto i = text.begin();
+	const auto end = text.end();
+
+	while (i < end) {
+		ImWchar codepoint;
+		i = CodePoint::read(i, end, &codepoint);
+
+		if (codepoint == '\n') {
+			pos = DocPos(pos.line + 1, 0);
+
+		} else if (codepoint != '\r') {
+			pos.index++;
+		}
+	}
+
+	return pos;
+}
+
+
+//
+//	TextEditor::adjustPosForInsert
+//
+
+TextEditor::DocPos TextEditor::adjustPosForInsert(DocPos pos, DocPos start, DocPos end) {
+	if (pos < start) {
+		return pos;
+	}
+
+	if (pos.line == start.line) {
+		pos.index += end.index - start.index;
+	}
+
+	pos.line += end.line - start.line;
+	return pos;
+}
+
+
+//
+//	TextEditor::adjustPosForDelete
+//
+
+TextEditor::DocPos TextEditor::adjustPosForDelete(DocPos pos, DocPos start, DocPos end) {
+	if (pos <= start) {
+		return pos;
+	}
+
+	if (pos < end) {
+		return start;
+	}
+
+	if (start.line == end.line) {
+		if (pos.line == end.line) {
+			pos.index -= end.index - start.index;
+		}
+
+	} else {
+		pos.line -= end.line - start.line;
+
+		if (pos.line == end.line) {
+			pos.index -= end.index;
+		}
+	}
+
+	return pos;
+}
+
+
+//
 //	TextEditor::selectAll
 //
 

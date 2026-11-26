@@ -221,7 +221,7 @@ public:
 	//	a) requesting multiple document changes in a single transaction
 	//		the insert flag determines if the change is an insert (true) or a delete (false)
 	//		the start parameter refers to the insert point or the start of the delete
-	//		the end parameter refers to the end of the delete (has no meaning for inserts)
+	//		the end parameters refer to the end of the deleted text or the end of the inserted text
 	//		the text parameter contains the inserted text (UTF-8 encoded) (has no meaning for deletes)
 	//	b) receiving change reports through the notification callback
 	//		the insert flag determines if the change was an insert (true) or a delete (false)
@@ -229,21 +229,43 @@ public:
 	//		the end parameters refer to the end of the deleted text or the end of the inserted text
 	//		the text parameter contains the inserted or deleted text (UTF-8 encoded)
 	struct Change {
+		// constructors
+		Change() = default;
+		Change(DocPos pos, const std::string_view& text) : insert(true), start(pos), end(adjustPosForInsert(pos, text)), text(text) {}
+		Change(DocPos start, DocPos end) : insert(false), start(start), end(end) {}
+
+		// properties
 		bool insert;
 		DocPos start;
 		DocPos end;
 		std::string text;
 	};
 
+	// list of changes to be applied by ApplyChanges
+	struct Changes : public std::vector<Change> {
+		// add changes
+		inline void insertText(DocPos pos, const std::string_view& text) { emplace_back(pos, text); }
+		inline void deleteText(DocPos start, DocPos end) { emplace_back(start, end); }
+
+		// validate list of changes and sort changes bottom to top so coordinates are not effected by previous changes
+		// returns a new list on success or std::nullopt if coordinates are not valid or ranges are overlapping
+		std::optional<Changes> validateAndOrder(const TextEditor& editor) const;
+
+		// apply list of changes to specified document position and return new position after all changes are applied
+		DocPos applyChangesToPosition(const TextEditor& editor, DocPos pos) const;
+	};
+
 	// apply list of changes to the document as a single undoable transaction
-	// changes are executed in order and caller must insure that document coordinates are valid after each change
-	// document coordinates are normalized before applying each change (ensuring there is no crash)
-	// if there is a mistake however, the outcome might not be as expected just like all other postion related calls
+	// changes are executed in order and caller must insure that document coordinates are valid
+	// best strategy is to provide changes from bottom to top so coordinates are not effected by previous changes
+	// if you like to express changes in any order, use the validateAndOrder helper in the Changes struct
+	// document coordinates are normalized before applying each change (ensuring there is no crash caused by out-of-range positions)
+	// if there is a mistake, the outcome will not be as expected just like all other postion related API calls
 	// the optional cursor parameters sets the cursor at the end of the transaction
-	// if optional cursor is not set, the cursor will be placed at the end of the last change
+	// if optional cursor is not specified, the cursor will be placed at the end of the last change
 	// in both cases, the cursor is made visible
 	// note: configured callbacks are executed
-	inline void ApplyChanges(const std::vector<Change>& changes, std::optional<DocPos> cursor=std::nullopt) { if (!config.readOnly) applyChanges(changes, cursor); }
+	inline void ApplyChanges(const Changes& changes, std::optional<DocPos> cursor=std::nullopt) { if (!config.readOnly) applyChanges(changes, cursor); }
 
 	// clear the editor
 	inline void ClearText() { SetText(""); }
@@ -1551,10 +1573,6 @@ protected:
 		inline size_t getPreferredColumn() const { return preferredColumn; }
 
 	private:
-		// helper functions
-		static DocPos adjustCoordinateForInsert(DocPos position, DocPos insertStart, DocPos insertEnd);
-		static DocPos adjustCoordinateForDelete(DocPos position, DocPos deleteStart, DocPos deleteEnd);
-
 		// properties
 		DocPos start;
 		DocPos end;
@@ -2038,6 +2056,11 @@ protected:
 	inline DocPos visPos2DocPos(VisPos pos) const { return typeSetter.visPos2DocPos(document, pos); }
 	inline ImVec2 visPos2ScreenPos(VisPos pos) const { return ImVec2(cursorScreenPos.x + textLeftOffset + pos.column * glyphSize.x, cursorScreenPos.y + pos.row * glyphSize.y); }
 
+	// adjust document positions for insert and delete operations
+	static DocPos adjustPosForInsert(DocPos pos, const std::string_view& text);
+	static DocPos adjustPosForInsert(DocPos pos, DocPos start, DocPos end);
+	static DocPos adjustPosForDelete(DocPos pos, DocPos start, DocPos end);
+
 	// manipulate selections/cursors
 	void selectAll();
 	void selectLine(size_t line);
@@ -2082,7 +2105,7 @@ protected:
 	void replaceTextInAllCursors(const std::string_view& text);
 	void replaceSectionText(const DocPos& start, const DocPos& end, const std::string_view& text);
 	void insertSectionText(DocPos pos, const std::string_view& text);
-	void applyChanges(const std::vector<Change>& changes, std::optional<DocPos> cursor=std::nullopt);
+	void applyChanges(const Changes& changes, std::optional<DocPos> cursor=std::nullopt);
 
 	void openFindReplace();
 	void closeFindReplace();

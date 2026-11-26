@@ -75,6 +75,7 @@ if __name__ == "__main__":
 	shutil.copyfile("TextEditorLanguages.h", destination + "TextEditorLanguages.h")
 	copyMain("TextEditor.cpp", destination + "TextEditor.cpp")
 
+	append("Changes.cpp", 12)
 	append("Cursors.cpp", 12)
 	append("Document.cpp", 12)
 	append("Transactions.cpp", 12)

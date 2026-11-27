@@ -33,8 +33,8 @@ void TextEditor::AutoComplete::setConfig(const AutoCompleteConfig* config) {
 			}
 		};
 
-		decode(configuration.triggerCharacters, triggerCodepoints);
-		decode(configuration.wordCharacters, wordCodepoints);
+		decode(configuration.triggerCodePoints, triggerCodepoints);
+		decode(configuration.extraWordCodePoints, wordCodepoints);
 		configured = true;
 
 	} else {
@@ -46,42 +46,11 @@ void TextEditor::AutoComplete::setConfig(const AutoCompleteConfig* config) {
 
 
 //
-//	TextEditor::AutoComplete::startTyping
+//	TextEditor::AutoComplete::startOnShortcut
 //
 
-bool TextEditor::AutoComplete::startTyping(Cursors& cursors, ImWchar codepoint) {
-	const auto trigger = isTriggerCodePoint(codepoint);
-
-	// a pending activation follows typing that continues the search term
-	if (requestActivation) {
-		if (trigger || isWord(codepoint)) {
-			currentLocation = cursors.getMain().getSelectionEnd();
-		}
-
-		return false;
-	}
-
-	// a trigger codepoint that isn't part of the search term ends the active session, so start a new one
-	const auto restart = active && trigger && !isWord(codepoint);
-
-	if ((!active || restart) && (trigger || CodePoint::isWord(codepoint)) && configured && configuration.triggerOnTyping) {
-		triggeredManually = false;
-		cancel();
-		start(cursors);
-		return true;
-
-	} else {
-		return false;
-	}
-}
-
-
-//
-//	TextEditor::AutoComplete::startShortcut
-//
-
-bool TextEditor::AutoComplete::startShortcut(Cursors& cursors) {
-	if (!active && !requestActivation && configured && configuration.triggerOnShortcut) {
+bool TextEditor::AutoComplete::startOnShortcut(Cursors& cursors) {
+	if (configured && !active && !requestActivation && configuration.triggerOnShortcut) {
 		triggeredManually = true;
 		start(cursors);
 		return true;
@@ -93,11 +62,60 @@ bool TextEditor::AutoComplete::startShortcut(Cursors& cursors) {
 
 
 //
+//	TextEditor::AutoComplete::startOnCodePoint
+//
+
+bool TextEditor::AutoComplete::startOnCodePoint(Cursors& cursors, ImWchar codepoint) {
+	if (configured && configuration.triggerOnTyping) {
+		const auto trigger = isTriggerCodePoint(codepoint);
+
+		// a pending activation follows typing that continues the search term
+		if (requestActivation) {
+			if (trigger || isWord(codepoint)) {
+				currentLocation = cursors.getMain().getSelectionEnd();
+			}
+
+			return false;
+		}
+
+		// a trigger codepoint that isn't part of the search term ends the active session, so start a new one
+		const auto restart = active && trigger && !isWord(codepoint);
+
+		if ((!active || restart) && (trigger || CodePoint::isWord(codepoint))) {
+			triggeredManually = false;
+			cancel();
+			start(cursors);
+			return true;
+
+		} else {
+			return false;
+		}
+
+	} else {
+		return false;
+	}
+}
+
+
+//
+//	TextEditor::AutoComplete::start
+//
+
+void TextEditor::AutoComplete::start(Cursors& cursors) {
+	// request start of autocomplete mode (can't be done here as the Dear ImGui context might not be right)
+	requestActivation = true;
+	currentLocation = cursors.getMain().getSelectionEnd();
+	activationTime = std::chrono::system_clock::now() + configuration.triggerDelay;
+}
+
+
+//
 //	TextEditor::AutoComplete::cancel
 //
 
 void TextEditor::AutoComplete::cancel() {
-	if (active) {
+	if (active || requestActivation) {
+		requestActivation = false;
 		requestDeactivation = true;
 	}
 }
@@ -414,18 +432,6 @@ bool TextEditor::AutoComplete::isSpecialKeyPressed() {
 	}
 
 	return false;
-}
-
-
-//
-//	TextEditor::AutoComplete::start
-//
-
-void TextEditor::AutoComplete::start(Cursors& cursors) {
-	// request start of autocomplete mode (can't be done here as the Dear ImGui context might not be right)
-	requestActivation = true;
-	currentLocation = cursors.getMain().getSelectionEnd();
-	activationTime = std::chrono::system_clock::now() + configuration.triggerDelay;
 }
 
 

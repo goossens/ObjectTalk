@@ -630,6 +630,103 @@ public:
 	inline void TabsToSpaces() { if (!config.readOnly) tabsToSpaces(); }
 	inline void SpacesToTabs() { if (!config.readOnly) spacesToTabs(); }
 
+	// key mapping support
+	enum class Function {
+		moveUp,
+		moveUpAndSelect,
+		moveDown,
+		moveDownAndSelect,
+		shrinkSelections,
+		growSelections,
+		moveLeft,
+		moveLeftAndSelect,
+		moveLeftFast,
+		moveLeftFastAndSelect,
+		moveRight,
+		moveRightAndSelect,
+		moveRightFast,
+		moveRightFastAndSelect,
+		movePageUp,
+		movePageUpAndSelect,
+		movePageDown,
+		movePageDownAndSelect,
+		moveToTop,
+		moveToTopAndSelect,
+		moveToBottom,
+		moveToBottomAndSelect,
+		moveToStartOfLine,
+		moveToStartOfLineAndSelect,
+		moveToEndOfLine,
+		moveToEndOfLineAndSelect,
+		selectAll,
+		addNextOccurrence,
+		addNextWholeWordOccurrence,
+		selectAllOccurrence,
+		selectAllWholeWordOccurrence,
+		cut,
+		copy,
+		paste,
+		undo,
+		redo,
+		handleDelete,
+		handleDeleteWholeWord,
+		handleBackspace,
+		handleBackspaceWholeWord,
+		triggerAutoComplete,
+		removeSelectedLines,
+		deindentLines,
+		indentLines,
+		moveUpLines,
+		moveDownLines,
+		toggleComments,
+		openFindReplace,
+		findAll,
+		findNext,
+		toggleInsertMode,
+		handleEnter,
+		insertLineBelow,
+		insertLineAbove,
+		handleTab,
+		handleEscape
+	};
+
+	struct KeyMapping {
+		// constructors
+		KeyMapping() = default;
+		KeyMapping(ImGuiKeyChord keychord, ImGuiInputFlags flags, Function function) : keychord(keychord), flags(flags), function(function) {}
+
+		// properties
+		ImGuiKeyChord keychord;
+		ImGuiInputFlags flags;
+		Function function;
+	};
+
+	class KeyMappings : public std::vector<KeyMapping> {
+	public:
+		// set default key mappings
+		void setDefaults();
+
+		// manage key mappings
+		void insertMapping(ImGuiKeyChord keychord, bool repeat, Function function);
+		void deleteMapping(ImGuiKeyChord keychord);
+
+	private:
+		// keychord index
+		std::unordered_set<ImGuiKeyChord> keychords;
+	} keyMappings;
+
+	// access key mappings
+	//
+	// note for emscripten/wasm users:
+	// if you instantiate a TextEditor BEFORE Dear ImGui is initialized,
+	// you will get compile time shortcuts for some (non) MacOS specific modifier keys
+	//
+	// to rectify this, call editor.resetKeyMappings() after you initialize Dear ImGui
+	// to get runtime shortcuts based on the target browser
+	inline void setKeyMappings(const KeyMappings& mapping) { keyMappings = mapping; }
+	inline void resetKeyMappings() { keyMappings.setDefaults(); }
+	inline const KeyMappings& getKeyMappings() const { return keyMappings; }
+
 	// color palette support
 	enum class Color : char {
 		text,
@@ -911,23 +1008,15 @@ public:
 		// specifies whether the specified shortcut triggers autocomplete
 		bool triggerOnShortcut = true;
 
-		// specifies whether typing (or shortcut) in comments or strings triggers autocomplete
+		// specifies whether typing (or using a shortcut) in comments or strings triggers autocomplete
 		bool triggerInComments = false;
 		bool triggerInStrings = false;
 
-		// codepoints (UTF-8) that trigger autocomplete when typed in addition to word codepoints (e.g. "\\" or ".")
-		std::string triggerCharacters;
+		// codepoints (UTF-8) that trigger autocomplete when typed in addition to shortcuts (e.g. "\\" or ".")
+		std::string triggerCodePoints;
 
 		// codepoints (UTF-8) that are part of a search term in addition to word codepoints (e.g. "\\^:" for LaTeX-like completions)
-		std::string wordCharacters;
-
-		// manual trigger key sequence (default is Ctrl-space on all platforms, even MacOS)
-		// remember Dear ImGui reverses Ctrl and Command on MacOS
-		#if __APPLE__
-			ImGuiKeyChord triggerShortcut = ImGuiMod_Super | ImGuiKey_Space;
-		#else
-			ImGuiKeyChord triggerShortcut = ImGuiMod_Ctrl | ImGuiKey_Space;
-		#endif
+		std::string extraWordCodePoints;
 
 		// see if single suggestions are automatically inserted
 		// this only works when triggered manually
@@ -1962,8 +2051,8 @@ protected:
 
 		// request autocomplete mode based on triggers (and if allowed by current state)
 		// return value indicates whether autocomplete was initiated
-		bool startTyping(Cursors& cursors, ImWchar codepoint);
-		bool startShortcut(Cursors& cursors);
+		bool startOnShortcut(Cursors& cursors);
+		bool startOnCodePoint(Cursors& cursors, ImWchar codepoint);
 
 		// cancel autocomplete mode (if required)
 		void cancel();
@@ -1975,10 +2064,10 @@ protected:
 		void setSuggestions(const std::vector<std::string>& suggestions, const std::vector<std::string>& labels);
 
 		// get information
+		inline bool isConfigured() const { return configured; }
 		inline bool isActive() const { return active; }
 		inline bool hasSuggestions() const { return state.suggestions.size() > 0 || state.suggestionsPromise; }
 		static bool isSpecialKeyPressed();
-		inline ImGuiKeyChord getTriggerShortcut() const { return configuration.triggerShortcut; }
 		bool isTriggerCodePoint(ImWchar codepoint) const;
 		DocPos getReplacementStart() const;
 		DocPos getReplacementEnd(const Document& document) const;
@@ -2039,6 +2128,9 @@ protected:
 	void handleKeyboardInputs();
 	void handleMouseInteractions();
 
+	// perform predefined function
+	void performFunction(Function function);
+
 	// check visibility of a document position
 	bool isDocPosVisible(DocPos pos) const;
 
@@ -2076,6 +2168,9 @@ protected:
 	void paste();
 	void undo();
 	void redo();
+
+	// autocomplete support
+	void triggerAutoComplete();
 
 	// access cursor locations
 	DocPos getCursorPosition(size_t cursor) const;
@@ -2142,6 +2237,10 @@ protected:
 	void handleCharacter(ImWchar codepoint);
 	void handleBackspace(bool wordMode);
 	void handleDelete(bool wordMode);
+
+	// handle special keys
+	void handleTab();
+	void handleEscape();
 
 	// add/delete lines
 	void removeSelectedLines();
@@ -2263,7 +2362,7 @@ protected:
 	bool findReplaceVisible = false;
 	bool focusOnEditor = false;
 	bool focusOnFind = false;
-	bool findCancelledAutocomplete = false;
+	bool findCancelledAutoComplete = false;
 	std::string findText;
 	std::string replaceText;
 	bool caseSensitiveFind = false;

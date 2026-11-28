@@ -42,8 +42,6 @@ public:
 	inline bool isWordWrapEnabled() { return editor.IsWordWrapEnabled(); }
 	inline void setReadOnlyEnabled(bool value) { editor.SetReadOnlyEnabled(value); }
 	inline bool isReadOnlyEnabled() { return editor.IsReadOnlyEnabled(); }
-	inline void setFindReplaceEnabled(bool value) { editor.SetFindReplaceEnabled(value); }
-	inline bool isFindReplaceEnabled() { return editor.IsFindReplaceEnabled(); }
 	inline void setCaretsVisible(bool value) { editor.SetCaretsVisible(value); }
 	inline bool isCaretsVisible() { return editor.IsCaretsVisible(); }
 	inline void setAutoIndentEnabled(bool value) { editor.SetAutoIndentEnabled(value); }

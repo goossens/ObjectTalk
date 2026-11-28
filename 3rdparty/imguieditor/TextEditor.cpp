@@ -1240,7 +1240,7 @@ void TextEditor::handleKeyboardInputs() {
 		// handle key mappings
 		for (auto i = keyMappings.begin(); !eventHandled && i < keyMappings.end(); i++) {
 			if (ImGui::Shortcut(i->keychord, i->flags)) {
-				performFunction(i->function);
+				performFunction(i->function, i->keychord);
 				eventHandled = true;
 			}
 		}
@@ -1571,7 +1571,7 @@ void TextEditor::handleMouseInteractions() {
 //
 //
 
-void TextEditor::performFunction(Function function) {
+void TextEditor::performFunction(Function function, ImGuiKeyChord keychord) {
 	switch (function) {
 		case Function::moveUp: moveUp(1, false); break;
 		case Function::moveUpAndSelect: moveUp(1, true); break;
@@ -1629,6 +1629,7 @@ void TextEditor::performFunction(Function function) {
 		case Function::insertLineAbove: if (!config.readOnly) insertLineAbove(); break;
 		case Function::handleTab: if (!config.readOnly) handleTab(); break;
 		case Function::handleEscape: handleEscape(); break;
+		case Function::custom: if (customFunctionCallback) customFunctionCallback(keychord); break;
 	}
 }
 

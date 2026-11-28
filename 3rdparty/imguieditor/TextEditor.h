@@ -110,8 +110,6 @@ public:
 	inline bool IsWordWrapEnabled() const { return config.wordWrap; }
 	inline void SetReadOnlyEnabled(bool value) { config.readOnly = value; }
 	inline bool IsReadOnlyEnabled() const { return config.readOnly; }
-	inline void SetFindReplaceEnabled(bool value) { config.findReplaceEnabled = value; if (!value) { closeFindReplace(); } }
-	inline bool IsFindReplaceEnabled() const { return config.findReplaceEnabled; }
 	inline void SetCaretsVisible(bool value) { config.caretsVisible = value; }
 	inline bool IsCaretsVisible() const { return config.caretsVisible; }
 	inline void SetAutoIndentEnabled(bool value) { config.autoIndent = value; }
@@ -155,6 +153,13 @@ public:
 	inline size_t GetDecorationLeftMargin() const { return config.decorationMargin; }
 	inline void SetTextLeftMargin(size_t value) { config.textMargin = value; }
 	inline size_t GetTextLeftMargin() const { return config.textMargin; }
+
+	// DEPRECATED in release 1.94.0:
+	//
+	// void SetFindReplaceEnabled(bool value);
+	// bool IsFindReplaceEnabled() const;
+	//
+	// these have been replaced with configurable key mappings (see docs/keyMappings.md for details)
 
 	// load new text into editor (see note below on cursor and scroll manipulation after setting new text)
 	// none of the SetText create transactions or call configured change callbacks
@@ -423,8 +428,8 @@ public:
 
 	// the built-in find/replace window can be disabled (see SetFindReplaceEnabled) when the application provides its own search
 	// the editor then ignores Ctrl-F, Ctrl-Shift-F and Ctrl-G, so they reach the application's windows
-	inline void OpenFindReplaceWindow() { if (config.findReplaceEnabled) { openFindReplace(); } }
-	inline void CloseFindReplaceWindow() { if (config.findReplaceEnabled) { closeFindReplace(); } }
+	inline void OpenFindReplaceWindow() { openFindReplace(); }
+	inline void CloseFindReplaceWindow() { closeFindReplace(); }
 	inline bool HasFindString() const { return findText.size(); }
 	inline void FindNext() { findNext(); }
 	inline void FindAll() { findAll(); }
@@ -687,7 +692,8 @@ public:
 		insertLineBelow,
 		insertLineAbove,
 		handleTab,
-		handleEscape
+		handleEscape,
+		custom
 	};
 
 	struct KeyMapping {
@@ -713,19 +719,20 @@ public:
 	private:
 		// keychord index
 		std::unordered_set<ImGuiKeyChord> keychords;
-	} keyMappings;
+	};
 
 	// access key mappings
 	//
-	// note for emscripten/wasm users:
+	// note for emscripten/wasm/WebGPU users:
 	// if you instantiate a TextEditor BEFORE Dear ImGui is initialized,
-	// you will get compile time shortcuts for some (non) MacOS specific modifier keys
+	// you will get compile time shortcut definitions for some (non) MacOS specific modifier keys
 	//
-	// to rectify this, call editor.resetKeyMappings() after you initialize Dear ImGui
-	// to get runtime shortcuts based on the target browser
-	inline void setKeyMappings(const KeyMappings& mapping) { keyMappings = mapping; }
-	inline void resetKeyMappings() { keyMappings.setDefaults(); }
-	inline const KeyMappings& getKeyMappings() const { return keyMappings; }
+	// to rectify this, call editor.ResetKeyMappings() after you initialize Dear ImGui
+	// to get runtime shortcut definitions based on the current browser
+	inline void SetKeyMappings(const KeyMappings& mapping) { keyMappings = mapping; }
+	inline void ResetKeyMappings() { keyMappings.setDefaults(); }
+	inline const KeyMappings& GetKeyMappings() const { return keyMappings; }
+	inline void SetCustomFunctionCallback(std::function<void(ImGuiKeyChord)> callback) { customFunctionCallback = callback; }
 
 	// color palette support
 	enum class Color : char {
@@ -1240,7 +1247,6 @@ protected:
 		bool panMode = true;
 		bool showPanScrollIndicator = true;
 		bool smoothScrolling = false;
-		bool findReplaceEnabled = true;
 		size_t leftMargin = 1; // margins are expressed in number of glyphs
 		size_t decorationMargin = 1;
 		size_t textMargin = 2;
@@ -2129,7 +2135,7 @@ protected:
 	void handleMouseInteractions();
 
 	// perform predefined function
-	void performFunction(Function function);
+	void performFunction(Function function, ImGuiKeyChord keychord);
 
 	// check visibility of a document position
 	bool isDocPosVisible(DocPos pos) const;
@@ -2349,6 +2355,10 @@ protected:
 	std::function<void(PopupData& data)> textHoverCallback;
 	ImVec2 popupWindowPos;
 	DocPos popupDocPos;
+
+	// custom key mapping support
+	KeyMappings keyMappings;
+	std::function<void(ImGuiKeyChord)> customFunctionCallback;
 
 	// find and replace context
 	std::string findButtonLabel = "Find";

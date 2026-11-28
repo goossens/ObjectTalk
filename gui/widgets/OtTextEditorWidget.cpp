@@ -81,8 +81,6 @@ OtType OtTextEditorWidgetClass::getMeta() {
 		type->set("isWordWrapEnabled", OtFunction::create(&OtTextEditorWidgetClass::isWordWrapEnabled));
 		type->set("setReadOnlyEnabled", OtFunction::create(&OtTextEditorWidgetClass::setReadOnlyEnabled));
 		type->set("isReadOnlyEnabled", OtFunction::create(&OtTextEditorWidgetClass::isReadOnlyEnabled));
-		type->set("setFindReplaceEnabled", OtFunction::create(&OtTextEditorWidgetClass::setFindReplaceEnabled));
-		type->set("isFindReplaceEnabled", OtFunction::create(&OtTextEditorWidgetClass::isFindReplaceEnabled));
 		type->set("setCaretsVisible", OtFunction::create(&OtTextEditorWidgetClass::setCaretsVisible));
 		type->set("isCaretsVisible", OtFunction::create(&OtTextEditorWidgetClass::isCaretsVisible));
 		type->set("setAutoIndentEnabled", OtFunction::create(&OtTextEditorWidgetClass::setAutoIndentEnabled));

@@ -19,11 +19,11 @@
 std::optional<TextEditor::Changes> TextEditor::Changes::validateAndOrder(const TextEditor& editor) const {
 	// validate all coordinates
 	for (auto& change : *this) {
-		if (!editor.IsValidPos(change.start)) {
+		if (!editor.isValidPos(change.start)) {
 			return std::nullopt;
 		}
 
-		if (!change.insert && (!editor.IsValidPos(change.end) || change.end < change.start)) {
+		if (!change.insert && (!editor.isValidPos(change.end) || change.end < change.start)) {
 			return std::nullopt;
 		}
 	}

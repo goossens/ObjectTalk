@@ -24,7 +24,7 @@ void TextEditor::KeyMappings::setDefaults() {
 	auto macOS = true;
 
 #else
-	auto macOS = true;
+	auto macOS = false;
 #endif
 
 	// runtime default only available after Dear ImGui has an initialized context
@@ -150,10 +150,7 @@ void TextEditor::KeyMappings::setDefaults() {
 //
 
 void TextEditor::KeyMappings::insertMapping(ImGuiKeyChord keychord, bool repeat, Function function) {
-	if (keychords.contains(keychord)) {
-		deleteMapping(keychord);
-	}
-
+	deleteMapping(keychord);
 	emplace_back(keychord, repeat ? ImGuiInputFlags_Repeat : ImGuiInputFlags_None, function);
 	keychords.emplace(keychord);
 }
@@ -164,10 +161,10 @@ void TextEditor::KeyMappings::insertMapping(ImGuiKeyChord keychord, bool repeat,
 //
 
 void TextEditor::KeyMappings::deleteMapping(ImGuiKeyChord keychord) {
-	if (keychords.contains(keychord)) {
-		std::erase_if(*this, [keychord](const KeyMapping& keyMapping) {
+	if (keychords.find(keychord) != keychords.end()) {
+		erase(std::remove_if(begin(), end(), [keychord](KeyMapping& keyMapping) {
 			return keyMapping.keychord == keychord;
-		});
+		}), end());
 
 		keychords.erase(keychord);
 	}

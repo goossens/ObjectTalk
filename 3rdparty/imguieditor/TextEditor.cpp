@@ -1613,7 +1613,7 @@ void TextEditor::performFunction(Function function, ImGuiKeyChord keychord) {
 		case Function::handleDelete: if (!config.readOnly) handleDelete(false); break;
 		case Function::handleDeleteWholeWord: if (!config.readOnly) handleDelete(true); break;
 		case Function::handleBackspace: if (!config.readOnly) handleBackspace(false); break;
-		case Function::handleBackspaceWholeWord: if (!config.readOnly) handleBackspace(false); break;
+		case Function::handleBackspaceWholeWord: if (!config.readOnly) handleBackspace(true); break;
 		case Function::removeSelectedLines: if (!config.readOnly) removeSelectedLines(); break;
 		case Function::deindentLines: if (!config.readOnly) deindentLines(); break;
 		case Function::indentLines: if (!config.readOnly) indentLines(); break;

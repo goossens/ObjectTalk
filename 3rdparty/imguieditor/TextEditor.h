@@ -1012,8 +1012,11 @@ public:
 	// get sorted list of registered language names
 	static const std::vector<std::string> GetRegisteredLanguages();
 
-	// iterate through identifiers detected by the colorizer (based on current language)
-	inline void IterateIdentifiers(std::function<void(const std::string& identifier)> callback) const { document.iterateIdentifiers(std::move(callback)); }
+	// iterate through identifiers identified by the colorizer (based on current language)
+	inline void IterateIdentifiers(std::function<void(const std::string& identifier)> callback) const { document.iterateTokens(std::move(callback), Color::identifier); }
+
+	// iterate through tokens identified by the colorizer (based on current language)
+	inline void IterateTokens(std::function<void(const std::string& identifier)> callback, Color color) const { document.iterateTokens(std::move(callback), color); }
 
 	// autocomplete state (acts as API between editor and outer application)
 	struct AutoCompleteState {
@@ -1633,8 +1636,8 @@ protected:
 		void* getUserData(size_t line) const;
 		void iterateUserData(std::function<void(size_t line, void* data)> callback) const;
 
-		// iterate through document to find identifiers
-		void iterateIdentifiers(std::function<void(const std::string& identifier)> callback) const;
+		// iterate through document to find specified tokens
+		void iterateTokens(std::function<void(const std::string& identifier)> callback, Color color) const;
 
 		// utility functions
 		bool isWord(ImWchar codepoint) const;

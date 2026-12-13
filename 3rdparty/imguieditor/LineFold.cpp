@@ -26,7 +26,7 @@ bool TextEditor::LineFold::update(const Config& config, Document& document, cons
 	language = config.language;
 
 	// see if line folding is required
-	auto required = language && lineFolding;
+	const auto required = language && lineFolding;
 
 	if (configChanged && !required) {
 		// clear folding list and reset all lines
@@ -203,7 +203,7 @@ void TextEditor::LineFold::processBrackets(const Document& document, const Brack
 
 			// see if we can find start of fold for non-K&R styled code
 			if (findNext(document, document.getStartOfLine(start)) == start) {
-				auto pos = findPrevious(document, start);
+				const auto pos = findPrevious(document, start);
 
 				if (document.getCodePoint(pos) == ')' && bracketPair.previousPair != invalidIndex) {
 					auto& previousPair = bracketeer[bracketPair.previousPair];
@@ -276,7 +276,7 @@ void TextEditor::LineFold::processCodeBlocks(const Document& document, const Cod
 //
 
 void TextEditor::LineFold::processComments(const Document& document) {
-	static auto isDocumentationLine = [](const Line& line) {
+	const auto isDocumentationLine = [](const Line& line) {
 		auto result = false;
 
 		if (line.empty()) {
@@ -284,7 +284,7 @@ void TextEditor::LineFold::processComments(const Document& document) {
 
 		} else {
 			auto i = line.begin();
-			auto end = line.end();
+			const auto end = line.end();
 
 			while (i < end && TextEditor::CodePoint::isWhiteSpace(i->codepoint)) {
 				i++;
@@ -305,7 +305,7 @@ void TextEditor::LineFold::processComments(const Document& document) {
 	};
 
 	size_t i = 0;
-	size_t end = document.size();
+	const size_t end = document.size();
 
 	while (i < end) {
 		if (isDocumentationLine(document[i])) {
@@ -365,7 +365,7 @@ TextEditor::DocPos TextEditor::LineFold::findPrevious(const Document& document, 
 		auto index = from.index;
 
 		while (!done && index > 0) {
-			auto color = line[index - 1].color;
+			const auto color = line[index - 1].color;
 
 			if (color == Color::whitespace || color ==  Color::comment) {
 				index--;
@@ -403,7 +403,7 @@ TextEditor::DocPos TextEditor::LineFold::findNext(const Document& document, DocP
 		auto index = from.index;
 
 		while (!done && index < line.size()) {
-			auto color = line[index].color;
+			const auto color = line[index].color;
 
 			if (color == Color::whitespace || color ==  Color::comment) {
 				index++;

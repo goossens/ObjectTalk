@@ -15,6 +15,7 @@
 #include <filesystem>
 #include <functional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "imgui.h"
@@ -41,21 +42,21 @@ public:
 	FileSelector();
 
 	// view modes
-	enum class View {
+	enum class View : char {
 		icons,
 		list,
 		columns
 	};
 
 	// sort options
-	enum class SortColumn {
+	enum class SortColumn : char {
 		name,
 		type,
 		date,
 		size
 	};
 
-	enum class SortOrder {
+	enum class SortOrder : char {
 		ascending,
 		descending
 	};
@@ -178,7 +179,7 @@ public:
 
 	// provide a custom icon renderer
 	// if the custom renderer returns false, the file selector will render the icon using the build-in mechanism
-	inline void SetCustomIconRenderer(std::function<bool(const IconData&)> callback) { iconRenderer = callback; }
+	inline void SetCustomIconRenderer(std::function<bool(const IconData&)> callback) { iconRenderer = std::move(callback); }
 	inline void ClearCustomIconRenderer() { iconRenderer = nullptr; }
 	inline bool HasCustomIconRenderer() const { return iconRenderer != nullptr; }
 
@@ -263,7 +264,7 @@ public:
 	// support functions to convert between std::filesystem::path and std::string in UTF-8 encoding
 	static inline std::string pathToString(const std::filesystem::path& path) {
 #if (defined(_MSVC_LANG) && _MSVC_LANG >= 202002L) || (__cplusplus >= 202002L)
-	auto u8Str = path.generic_u8string();
+	const auto u8Str = path.generic_u8string();
 	std::string str(u8Str.begin(), u8Str.end());
 	return str;
 
@@ -341,7 +342,7 @@ private:
 	};
 
 	// current dialog mode
-	enum class Mode {
+	enum class Mode : char {
 		idle,
 		openFile,
 		saveAs,
@@ -350,7 +351,7 @@ private:
 	} mode = Mode::idle;
 
 	// last action taken
-	enum class Action {
+	enum class Action : char {
 		none,
 		cancelled,
 		selectedOpenFile,
@@ -375,7 +376,7 @@ private:
 	// a named path
 	struct NamedPath {
 		NamedPath() = default;
-		NamedPath(std::string name, std::filesystem::path path) : name(name), path(path) {
+		NamedPath(const std::string& name, const std::filesystem::path& path) : name(name), path(path) {
 			isDirectory = std::filesystem::is_directory(path);
 			isHidden = isPathHidden(path);
 			extension = isDirectory ? "" : pathToString(path.extension());
@@ -418,7 +419,7 @@ private:
 		bool load(const std::filesystem::path& targetPath, const State& state, const Labels& labels);
 
 		// iterate through listing
-		void forEach(const State& state, std::function<void(Entry&)> callback);
+		void forEach(const State& state, const std::function<void(Entry&)>& callback);
 
 		// clear all selections
 		void clearSelections();
@@ -445,7 +446,7 @@ private:
 		bool load(const std::filesystem::path& targetPath, const std::string& child);
 
 		// iterate through listing
-		void forEach(const State& state, std::function<void(NamedPath&)> callback);
+		void forEach(const State& state, const std::function<void(NamedPath&)>& callback);
 
 		// get information about the column
 		inline const std::filesystem::path& getPath() const { return path; }
@@ -465,7 +466,7 @@ private:
 	std::vector<Column> columns;
 
 	// known user directory types
-	enum class KnownDirectory {
+	enum class KnownDirectory : char {
 		desktop,
 		documents,
 		downloads,
@@ -541,7 +542,7 @@ private:
 
 	// local functions
 	bool openDialog(Mode mode, std::function<void()> accessoryView, float avHeight);
-	bool setCurrentPath(const std::filesystem::path path, bool addHistory=true);
+	bool setCurrentPath(const std::filesystem::path& path, bool addHistory=true);
 	void setView(View view);
 
 	void renderFileDialog();

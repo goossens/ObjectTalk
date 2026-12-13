@@ -200,8 +200,8 @@ void Toastr::Notification::render(const Context& ctx, float& offset) {
 		const auto bottomRight = topLeft + ImVec2(ImGui::GetContentRegionAvail().x, 0.0f);
 
 		// determine vertical offsets
-		float iconOffset = std::max((textSize.y - ctx.iconSize) * 0.5f, 0.0f);
-		float textOffset = std::max((ctx.iconSize - textSize.y) * 0.5f, 0.0f);
+		const float iconOffset = std::max((textSize.y - ctx.iconSize) * 0.5f, 0.0f);
+		const float textOffset = std::max((ctx.iconSize - textSize.y) * 0.5f, 0.0f);
 
 		// render icon
 		if (ctx.iconVisible) {
@@ -273,14 +273,14 @@ void Toastr::renderSample(NotificationType type) {
 	ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, ctx.windowRounding);
 	ImGui::PushStyleColor(ImGuiCol_ChildBg, notification.getBackgroundColor(ctx));
 
-	ImGuiChildFlags flags =
+	const ImGuiChildFlags flags =
 		ctx.windowBorder ? ImGuiChildFlags_Borders : ImGuiChildFlags_None |
 		ImGuiChildFlags_AlwaysUseWindowPadding;
 
-	size_t messageGlyphs = std::clamp(ctx.textWidth, static_cast<size_t>(11), static_cast<size_t>(30));
-	auto messageWidth = ctx.glyphSize.x * messageGlyphs;
-	auto contentHeight = ctx.iconSize + ctx.windowPadding.x * 2.0f;
-	auto contentWidth = contentHeight + ctx.itemSpacing.x + messageWidth ;
+	const size_t messageGlyphs = std::clamp(ctx.textWidth, static_cast<size_t>(11), static_cast<size_t>(30));
+	const auto messageWidth = ctx.glyphSize.x * messageGlyphs;
+	const auto contentHeight = ctx.iconSize + ctx.windowPadding.x * 2.0f;
+	const auto contentWidth = contentHeight + ctx.itemSpacing.x + messageWidth ;
 	ImGui::BeginChild(message.c_str(), ImVec2(contentWidth, contentHeight), flags);
 
 	// render icon
@@ -313,7 +313,7 @@ void Toastr::renderSample(NotificationType type) {
 //	Toastr::Notification::renderIcon
 //
 
-void Toastr::Notification::renderIcon(Context ctx) {
+void Toastr::Notification::renderIcon(const Context& ctx) {
 	const auto radius = ctx.iconSize * 0.5f;
 	const auto center = ImGui::GetCursorScreenPos() + ImVec2(radius, radius);
 	ImGui::Dummy(ImVec2(ctx.iconSize, ctx.iconSize));
@@ -333,14 +333,14 @@ void Toastr::Notification::renderIcon(Context ctx) {
 		auto drawList = ImGui::GetWindowDrawList();
 
 		drawList->AddCircleFilled(center, radius, ImGui::GetColorU32(getIconBackgroundColor(ctx), alpha));
-		auto color = ImGui::GetColorU32(ctx.palette.get(Color::iconColor), alpha);
-		auto width = ctx.highDpiScale * 1.6f;
+		const auto color = ImGui::GetColorU32(ctx.palette.get(Color::iconColor), alpha);
+		const auto width = ctx.highDpiScale * 1.6f;
 
 		switch (type) {
 			case NotificationType::success: {
-				auto left = center - ImVec2(0.55f * radius, 0.0f);
-				auto bottom = center + ImVec2(-0.1f * radius, 0.5f * radius);
-				auto right = center + ImVec2(0.45f * radius, -0.4f * radius);
+				const auto left = center - ImVec2(0.55f * radius, 0.0f);
+				const auto bottom = center + ImVec2(-0.1f * radius, 0.5f * radius);
+				const auto right = center + ImVec2(0.45f * radius, -0.4f * radius);
 
 				drawList->AddLine(left, bottom, color, width);
 				drawList->AddLine(bottom, right, color, width);
@@ -349,13 +349,13 @@ void Toastr::Notification::renderIcon(Context ctx) {
 
 			case NotificationType::warning: {
 				const auto left = center.x - 0.25f * width;
-				auto triangleTop = ImVec2(center.x, center.y - 0.7f * radius);
-				auto triangleLeft = ImVec2(center.x - 0.55f * radius, center.y + 0.5f * radius);
-				auto triangleRight = ImVec2(center.x + 0.55f * radius, center.y + 0.5f * radius);
-				auto startLine = ImVec2(left, center.y - 0.2f * radius);
-				auto endLine = ImVec2(left, center.y + 0.1f * radius);
-				auto startDot = ImVec2(left, center.y + 0.3f * radius);
-				auto endDot = startDot - ImVec2(0.0f, width);
+				const auto triangleTop = ImVec2(center.x, center.y - 0.7f * radius);
+				const auto triangleLeft = ImVec2(center.x - 0.55f * radius, center.y + 0.5f * radius);
+				const auto triangleRight = ImVec2(center.x + 0.55f * radius, center.y + 0.5f * radius);
+				const auto startLine = ImVec2(left, center.y - 0.2f * radius);
+				const auto endLine = ImVec2(left, center.y + 0.1f * radius);
+				const auto startDot = ImVec2(left, center.y + 0.3f * radius);
+				const auto endDot = startDot - ImVec2(0.0f, width);
 
 				drawList->AddTriangle(triangleLeft, triangleTop, triangleRight, color, width);
 				drawList->AddLine(startLine, endLine, color, width);
@@ -394,7 +394,7 @@ void Toastr::Notification::renderIcon(Context ctx) {
 //	Toastr::Notification::renderLeftBar
 //
 
-void Toastr::Notification::renderLeftBar(Context ctx) {
+void Toastr::Notification::renderLeftBar(const Context& ctx) {
 	const auto pos = ImGui::GetWindowPos();
 	const auto size = ImGui::GetWindowSize();
 	const auto bottomRight = pos + ImVec2(ctx.glyphSize.x * 0.5f, size.y);
@@ -413,7 +413,7 @@ void Toastr::Notification::renderLeftBar(Context ctx) {
 //	Toastr::Notification::renderMessage
 //
 
-void Toastr::Notification::renderMessage(Context ctx, float width) {
+void Toastr::Notification::renderMessage(const Context& ctx, float width) {
 	ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + width);
 	ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetColorU32(ctx.palette.get(Color::messageColor), alpha));
 	ImGui::TextUnformatted(message.c_str());
@@ -426,7 +426,7 @@ void Toastr::Notification::renderMessage(Context ctx, float width) {
 //	Toastr::Notification::renderButton
 //
 
-void Toastr::Notification::renderButton(Context ctx, ImVec2 right) {
+void Toastr::Notification::renderButton(const Context& ctx, ImVec2 right) {
 	// render a button to close the notification (if required)
 	const auto buttonWidth = ctx.glyphSize.x + ctx.framePadding.x * 2.0f;
 	ImGui::SetCursorScreenPos(right - ImVec2(buttonWidth, 0.0f));
@@ -447,7 +447,7 @@ void Toastr::Notification::renderButton(Context ctx, ImVec2 right) {
 //	Toastr::Notification::renderProgressBar
 //
 
-void Toastr::Notification::renderProgressBar(Context ctx) {
+void Toastr::Notification::renderProgressBar(const Context& ctx) {
 	const auto pos = ImGui::GetWindowPos();
 	const auto size = ImGui::GetWindowSize();
 	float progress;
@@ -473,7 +473,7 @@ void Toastr::Notification::renderProgressBar(Context ctx) {
 //	Toastr::Notification::cancel
 //
 
-void Toastr::Notification::cancel(Context ctx) {
+void Toastr::Notification::cancel(const Context& ctx) {
 	phase = Phase::ghost;
 	ghostStart = ctx.now;
 	expiredStart = ghostStart + ctx.ghostDuration;
@@ -484,12 +484,12 @@ void Toastr::Notification::cancel(Context ctx) {
 //	Toastr::Notification::getTextSize
 //
 
-ImVec2 Toastr::Notification::getTextSize(Context ctx) {
+ImVec2 Toastr::Notification::getTextSize(const Context& ctx) {
 	if (ctx.textWidth == 0) {
 		return ImGui::CalcTextSize(message.c_str());
 
 	} else {
-		auto availableSpace = ctx.textWidth * ctx.glyphSize.x;
+		const auto availableSpace = ctx.textWidth * ctx.glyphSize.x;
 		auto textSize = ctx.font->CalcTextSizeA(ImGui::GetStyle().FontSizeBase, availableSpace, availableSpace, message.c_str());
 		textSize.x = availableSpace;
 		return textSize;
@@ -501,7 +501,7 @@ ImVec2 Toastr::Notification::getTextSize(Context ctx) {
 //	Toastr::Notification::getWindowPivot
 //
 
-ImVec2 Toastr::Notification::getWindowPivot(Context ctx) {
+ImVec2 Toastr::Notification::getWindowPivot(const Context& ctx) {
 	switch (ctx.anchorType) {
 		case AnchorType::topLeft: return ImVec2(0.0f, 0.0f); break;
 		case AnchorType::topRight: return ImVec2(1.0f, 0.0f); break;
@@ -518,7 +518,7 @@ ImVec2 Toastr::Notification::getWindowPivot(Context ctx) {
 //	Toastr::Notification::getBackgroundColor
 //
 
-ImU32 Toastr::Notification::getBackgroundColor(Context ctx) {
+ImU32 Toastr::Notification::getBackgroundColor(const Context& ctx) {
 	switch (type) {
 		case NotificationType::success: return ctx.palette.get(Color::successBackground); break;
 		case NotificationType::warning: return ctx.palette.get(Color::warningBackground); break;
@@ -535,7 +535,7 @@ ImU32 Toastr::Notification::getBackgroundColor(Context ctx) {
 //	Toastr::Notification::getIconBackgroundColor
 //
 
-ImU32 Toastr::Notification::getIconBackgroundColor(Context ctx) {
+ImU32 Toastr::Notification::getIconBackgroundColor(const Context& ctx) {
 	switch (type) {
 		case NotificationType::success: return ctx.palette.get(Color::successIcon); break;
 		case NotificationType::warning: return ctx.palette.get(Color::warningIcon); break;

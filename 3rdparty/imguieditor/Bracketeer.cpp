@@ -30,7 +30,7 @@ void TextEditor::Bracketeer::update(const Config& config, Document& document) {
 	language = config.language;
 
 	// see if bracket data is required
-	auto required = language && (showMatchingBrackets || showCodeBlockLines || lineFolding);
+	const auto required = language && (showMatchingBrackets || showCodeBlockLines || lineFolding);
 
 	if (configChanged && !required) {
 		// if configuration changed, clear the bracket pair list
@@ -85,7 +85,7 @@ void TextEditor::Bracketeer::update(const Config& config, Document& document) {
 				// handle a "bracket closer" that is not in a comment or string
 				} else if (isBracketCandidate(glyph) && CodePoint::isBracketCloser(glyph.codepoint)) {
 					if (levels.size()) {
-						auto pairIndex = levels.back();
+						const auto pairIndex = levels.back();
 						auto& lastBracket = at(pairIndex);
 						levels.pop_back();
 						level--;

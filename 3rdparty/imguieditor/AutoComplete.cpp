@@ -23,7 +23,7 @@ void TextEditor::AutoComplete::setConfig(const AutoCompleteConfig* config) {
 		configuration = *config;
 
 		// decode extra trigger and word codepoints
-		auto decode = [](const std::string_view& text, std::vector<ImWchar>& codepoints) {
+		const auto decode = [](const std::string_view& text, std::vector<ImWchar>& codepoints) {
 			codepoints.clear();
 
 			for (auto i = text.begin(); i < text.end();) {

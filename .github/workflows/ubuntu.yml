@@ -16,7 +16,7 @@ jobs:
       run: |
         sudo apt update
         sudo apt install xorg-dev libegl-dev libgl1-mesa-dev x11proto-core-dev libx11-dev libwayland-dev libxkbcommon-x11-dev
-        sudo apt install ninja-build glslang-tools
+        sudo apt install glslang-tools
 
     - name: Configure
       run: cmake -B build -G "Ninja Multi-Config"

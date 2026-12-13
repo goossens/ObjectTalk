@@ -148,7 +148,7 @@ TextEditor::LineState TextEditor::Colorizer::updateLine(Line& line) {
 					}
 
 					// determine preprocessor directive
-					auto preprocessorStart = glyph;
+					const auto preprocessorStart = glyph;
 
 					while (glyph < end && CodePoint::isLetter(glyph->codepoint)) {
 						glyph++;

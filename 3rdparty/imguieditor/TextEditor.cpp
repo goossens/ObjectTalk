@@ -1927,16 +1927,16 @@ void TextEditor::selectColumn(ImVec2 mousePos) {
 		column = 0;
 	}
 
-	auto end = VisPos(row, column);
+	const auto end = VisPos(row, column);
 	auto& mainCursor = cursors.getMain();
-	auto mainCursorStart = mainCursor.getInteractiveStart();
+	const auto mainCursorStart = mainCursor.getInteractiveStart();
 
 	mainCursor.update(visPos2DocPos(normalizePos(VisPos(docPos2VisPos(mainCursorStart).row, column))));
 	cursors.clearAdditional();
 
-	auto start = docPos2VisPos(mainCursorStart);
-	auto left = std::min(start.column, end.column);
-	auto right = std::max(start.column, end.column);
+	const auto start = docPos2VisPos(mainCursorStart);
+	const auto left = std::min(start.column, end.column);
+	const auto right = std::max(start.column, end.column);
 
 	if (end >= start) {
 		for (size_t i = start.row + 1; i <= end.row; i++) {
@@ -1977,7 +1977,7 @@ void TextEditor::copy() const {
 	if (cursors.anyHasSelection()) {
 		for (const auto& cursor : cursors) {
 			if (text.size()) {
-				text += "\n";
+				text += '\n';
 			}
 
 			if (cursor.hasSelection()) {
@@ -3460,7 +3460,7 @@ std::shared_ptr<TextEditor::Transaction> TextEditor::startTransaction(bool cance
 //	TextEditor::endTransaction
 //
 
-bool TextEditor::endTransaction(std::shared_ptr<Transaction> transaction) {
+bool TextEditor::endTransaction(const std::shared_ptr<Transaction>& transaction) {
 	if (transaction->size() > 0) {
 		cursors.update(document);
 		transaction->setAfterState(cursors);
@@ -3477,7 +3477,7 @@ bool TextEditor::endTransaction(std::shared_ptr<Transaction> transaction) {
 //	TextEditor::insertTextIntoAllCursors
 //
 
-void TextEditor::insertTextIntoAllCursors(std::shared_ptr<Transaction> transaction, const std::string_view& text) {
+void TextEditor::insertTextIntoAllCursors(const std::shared_ptr<Transaction>& transaction, const std::string_view& text) {
 	// delete any selection content first
 	deleteTextFromAllCursors(transaction);
 
@@ -3495,7 +3495,7 @@ void TextEditor::insertTextIntoAllCursors(std::shared_ptr<Transaction> transacti
 //	TextEditor::deleteTextFromAllCursors
 //
 
-void TextEditor::deleteTextFromAllCursors(std::shared_ptr<Transaction> transaction) {
+void TextEditor::deleteTextFromAllCursors(const std::shared_ptr<Transaction>& transaction) {
 	for (auto cursor = cursors.begin(); cursor < cursors.end(); cursor++) {
 		if (cursor->hasSelection()) {
 			const auto start = cursor->getSelectionStart();
@@ -3512,7 +3512,7 @@ void TextEditor::deleteTextFromAllCursors(std::shared_ptr<Transaction> transacti
 //	TextEditor::autoIndentAllCursors
 //
 
-void TextEditor::autoIndentAllCursors(std::shared_ptr<Transaction> transaction) {
+void TextEditor::autoIndentAllCursors(const std::shared_ptr<Transaction>& transaction) {
 	for (auto cursor = cursors.begin(); cursor < cursors.end(); cursor++) {
 		const auto start = cursor->getSelectionStart();
 
@@ -3556,13 +3556,13 @@ void TextEditor::autoIndentAllCursors(std::shared_ptr<Transaction> transaction) 
 		if (previousChar == CodePoint::openCurlyBracket || previousChar == CodePoint::openSquareBracket) {
 			if (config.insertSpacesOnTabs) {
 				for (size_t i = 0; i < config.tabSize; i++) {
-					insert += " ";
+					insert += ' ';
 				}
 
 				newCursorIndex += config.tabSize;
 
 			} else {
-				insert += "\t";
+				insert += '\t';
 				newCursorIndex++;
 			}
 
@@ -3588,7 +3588,7 @@ void TextEditor::autoIndentAllCursors(std::shared_ptr<Transaction> transaction) 
 //	TextEditor::insertText
 //
 
-TextEditor::DocPos TextEditor::insertText(std::shared_ptr<Transaction> transaction, DocPos start, const std::string_view& text) {
+TextEditor::DocPos TextEditor::insertText(const std::shared_ptr<Transaction>& transaction, DocPos start, const std::string_view& text) {
 	// update document, add transaction and return position of end of insert
 	// this function does not change the cursors
 	const auto end = document.insertText(config, start, text);
@@ -3602,7 +3602,7 @@ TextEditor::DocPos TextEditor::insertText(std::shared_ptr<Transaction> transacti
 //	TextEditor::deleteText
 //
 
-void TextEditor::deleteText(std::shared_ptr<Transaction> transaction, DocPos start, DocPos end) {
+void TextEditor::deleteText(const std::shared_ptr<Transaction>& transaction, DocPos start, DocPos end) {
 	// update document and add transaction
 	// this function does not change the cursors
 	const auto text = document.getSectionText(start, end);

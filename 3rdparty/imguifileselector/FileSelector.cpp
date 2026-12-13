@@ -107,7 +107,7 @@ std::string FileSelector::GetExtensionFilter() const {
 //
 
 bool FileSelector::OpenFile(std::function<void()> av, float avHeight) {
-	return openDialog(Mode::openFile, av, avHeight);
+	return openDialog(Mode::openFile, std::move(av), avHeight);
 }
 
 
@@ -123,7 +123,7 @@ bool FileSelector::SaveAs(const std::filesystem::path& defaultPath, std::functio
 				saveAsString.clear();
 
 			} else {
-				auto parentPath = defaultPath.parent_path();
+				const auto parentPath = defaultPath.parent_path();
 
 				if (!parentPath.empty()) {
 					nextPath = parentPath;
@@ -137,7 +137,7 @@ bool FileSelector::SaveAs(const std::filesystem::path& defaultPath, std::functio
 		}
 	}
 
-	return openDialog(Mode::saveAs, av, avHeight);
+	return openDialog(Mode::saveAs, std::move(av), avHeight);
 }
 
 
@@ -146,7 +146,7 @@ bool FileSelector::SaveAs(const std::filesystem::path& defaultPath, std::functio
 //
 
 bool FileSelector::SelectFiles(std::function<void()> av, float avHeight) {
-	return openDialog(Mode::selectFiles, av, avHeight);
+	return openDialog(Mode::selectFiles, std::move(av), avHeight);
 }
 
 
@@ -155,7 +155,7 @@ bool FileSelector::SelectFiles(std::function<void()> av, float avHeight) {
 //
 
 bool FileSelector::SelectDirectory(std::function<void()> av, float avHeight) {
-	return openDialog(Mode::selectDirectory, av, avHeight);
+	return openDialog(Mode::selectDirectory, std::move(av), avHeight);
 }
 
 
@@ -179,7 +179,7 @@ bool FileSelector::openDialog(Mode openMode, std::function<void()> av, float avH
 	// don't open multiple instances
 	if (mode == Mode::idle) {
 		mode = openMode;
-		accessoryView = av;
+		accessoryView = std::move(av);
 		accessoryViewHeight = avHeight;
 		selectedPath.clear();
 		selectedPaths.clear();
@@ -320,7 +320,7 @@ void FileSelector::SetLabels(Labels& newLabels) {
 //	FileSelector::setCurrentPath
 //
 
-bool FileSelector::setCurrentPath(const std::filesystem::path path, bool addHistory) {
+bool FileSelector::setCurrentPath(const std::filesystem::path& path, bool addHistory) {
 	// convert path to an absolute, unique path with no relative elements (. or ..) or symbolic links
 	std::error_code ec;
 	const auto canonicalPath = std::filesystem::canonical(path, ec);
@@ -729,7 +729,7 @@ void FileSelector::renderIconView(ImVec2 size) {
 		renderEntryContextMenu(entry);
 
 		// render the icon
-		IconData iconData{
+		const IconData iconData{
 			pos + iconOffset,
 			state.iconScale,
 			ImVec2(iconSize, iconSize),
@@ -795,7 +795,7 @@ void FileSelector::renderListView(ImVec2 size) {
 			auto drawList = ImGui::GetWindowDrawList();
 			const auto iconSize = ImVec2(glyphSize.y, glyphSize.y);
 
-			IconData iconData{
+			const IconData iconData{
 				ImGui::GetCursorScreenPos(),
 				1.0f,
 				iconSize,
@@ -866,7 +866,7 @@ void FileSelector::renderColumnView(ImVec2 size) {
 
 		column.forEach(state, [&](NamedPath& entry) {
 			// render the icon
-			IconData iconData{
+			const IconData iconData{
 				ImGui::GetCursorScreenPos(),
 				1.0f,
 				iconSize,
@@ -883,7 +883,7 @@ void FileSelector::renderColumnView(ImVec2 size) {
 			ImGui::Selectable(entry.name.c_str(), column.getSelectedChild() == entry.name);
 
 			// handle clicks and double chicks
-			auto clickCount = ImGui::GetItemClickedCountWithSingleClickDelay(ImGuiMouseButton_Left, 0.0f);
+			const auto clickCount = ImGui::GetItemClickedCountWithSingleClickDelay(ImGuiMouseButton_Left, 0.0f);
 
 			if (clickCount == 1) {
 				if (entry.isDirectory) {
@@ -940,7 +940,7 @@ void FileSelector::renderColumnView(ImVec2 size) {
 
 	listing.forEach(state, [&](Entry& entry) {
 			// render the icon
-			IconData iconData{
+			const IconData iconData{
 				ImGui::GetCursorScreenPos(),
 				1.0f,
 				iconSize,
@@ -1064,8 +1064,8 @@ void FileSelector::renderEntryContextMenu(Entry& entry) {
 
 void FileSelector::renderListingContextMenu() {
 	if (ImGui::BeginPopupContextWindow(nullptr, ImGuiPopupFlags_NoOpenOverItems)) {
-		auto sortMenu = [this](const std::string& label, SortColumn column) {
-			bool isSelected = state.sortColumn == column;
+		const auto sortMenu = [this](const std::string& label, SortColumn column) {
+			const bool isSelected = state.sortColumn == column;
 
 			if (ImGui::MenuItem(label.c_str(), nullptr, isSelected)) {
 				if (isSelected) {
@@ -1224,8 +1224,8 @@ void FileSelector::renderNewFolderPopup() {
 		}
 
 		inputPath("###newfolder", &newFolderName);
-		bool emptyName = newFolderName.empty();
-		bool invalidName = std::filesystem::exists(state.currentPath / newFolderName);
+		const bool emptyName = newFolderName.empty();
+		const bool invalidName = std::filesystem::exists(state.currentPath / newFolderName);
 
 		if (!emptyName && invalidName) {
 			ImGui::TextDisabled("%s", labels.nameTaken.c_str());
@@ -1295,8 +1295,8 @@ void FileSelector::renderRenamePopup() {
 		}
 
 		inputPath("###newname", &newMoveName);
-		bool emptyName = newMoveName.empty();
-		bool invalidName = std::filesystem::exists(state.currentPath / newMoveName);
+		const bool emptyName = newMoveName.empty();
+		const bool invalidName = std::filesystem::exists(state.currentPath / newMoveName);
 
 		if (!emptyName && invalidName) {
 			ImGui::TextDisabled("%s", labels.nameTaken.c_str());
@@ -1727,9 +1727,9 @@ bool FileSelector::grouping(const char* label, bool* expanded) {
 
 	if (ImGui::IsItemHovered()) {
 		const auto right = pos + ImVec2(size.x - glyphSize.x, 0.0f);
-		ImVec2 p1 = ImVec2(right + ImVec2(0.0f, glyphSize.y * 0.3f));
-		ImVec2 p2 = right + (*expanded ? ImVec2(glyphSize.x * 0.5f, glyphSize.y * 0.7f) : ImVec2(glyphSize.x, glyphSize.y * 0.5f));
-		ImVec2 p3 = right + (*expanded ? ImVec2(glyphSize.x, glyphSize.y * 0.3f) : ImVec2(0.0f, glyphSize.y * 0.7f));
+		const ImVec2 p1 = ImVec2(right + ImVec2(0.0f, glyphSize.y * 0.3f));
+		const ImVec2 p2 = right + (*expanded ? ImVec2(glyphSize.x * 0.5f, glyphSize.y * 0.7f) : ImVec2(glyphSize.x, glyphSize.y * 0.5f));
+		const ImVec2 p3 = right + (*expanded ? ImVec2(glyphSize.x, glyphSize.y * 0.3f) : ImVec2(0.0f, glyphSize.y * 0.7f));
 		drawList->AddLine(p1, p2, color);
 		drawList->AddLine(p2, p3, color);
 	}
@@ -1745,7 +1745,7 @@ bool FileSelector::grouping(const char* label, bool* expanded) {
 
 bool FileSelector::inputString(const char* label, std::string* value) {
 	// text input field with data from std::string
-	ImGuiInputTextFlags flags =
+	const ImGuiInputTextFlags flags =
 		ImGuiInputTextFlags_NoUndoRedo |
 		ImGuiInputTextFlags_CallbackResize;
 
@@ -1767,7 +1767,7 @@ bool FileSelector::inputString(const char* label, std::string* value) {
 
 bool FileSelector::inputStringWithHint(const char* label, const char* hint, std::string* value) {
 	// text input field with hint with data from std::string
-	ImGuiInputTextFlags flags =
+	const ImGuiInputTextFlags flags =
 		ImGuiInputTextFlags_NoUndoRedo |
 		ImGuiInputTextFlags_CallbackResize;
 
@@ -1789,7 +1789,7 @@ bool FileSelector::inputStringWithHint(const char* label, const char* hint, std:
 
 bool FileSelector::inputPath(const char* label, std::string* value) {
 	// text input field with data from std::string while applying naming rules for path name parts
-	ImGuiInputTextFlags flags =
+	const ImGuiInputTextFlags flags =
 		ImGuiInputTextFlags_NoUndoRedo |
 		ImGuiInputTextFlags_EnterReturnsTrue |
 		ImGuiInputTextFlags_CallbackResize |
@@ -1934,7 +1934,7 @@ std::filesystem::path FileSelector::getDuplicatePathName(const std::filesystem::
 	auto stem = path.stem().string();
 
 	// adjust stem if it's already a copy
-	std::regex regex(" " + labels.copy + "( [0-9]+)?$");
+	const std::regex regex(" " + labels.copy + "( [0-9]+)?$");
 	std::smatch match;
 
 	if (std::regex_search(stem, match, regex)) {
@@ -2033,7 +2033,7 @@ bool FileSelector::Listing::load(const std::filesystem::path& targetPath, const 
 //	FileSelector::Listing::forEach
 //
 
-void FileSelector::Listing::forEach(const State& state, std::function<void(Entry&)> callback) {
+void FileSelector::Listing::forEach(const State& state, const std::function<void(Entry&)>& callback) {
 	// iterate through all entries in listing by calling function for each
 	for (auto& entry : *this) {
 		if (filter(state, entry)) {
@@ -2218,7 +2218,7 @@ bool FileSelector::Column::load(const std::filesystem::path& targetPath, const s
 //	FileSelector::Column::forEach
 //
 
-void FileSelector::Column::forEach(const State& state, std::function<void(NamedPath&)> callback) {
+void FileSelector::Column::forEach(const State& state, const std::function<void(NamedPath&)>& callback) {
 	// iterate through all entries in listing by calling function for each
 	for (auto& entry : *this) {
 		if (filter(state, entry)) {

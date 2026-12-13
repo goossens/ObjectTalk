@@ -37,10 +37,10 @@ void TextEditor::SetLanguage(const Language* language) {
 //	TextEditor::RegisterLanguage
 //
 
-void TextEditor::RegisterLanguage(const std::string name, std::function<Language*()> creator, const std::vector<std::string> extensions) {
+void TextEditor::RegisterLanguage(const std::string& name, std::function<Language*()> creator, const std::vector<std::string> extensions) {
 	// create new record
 	const auto index = builtinLanguages.size();
-	builtinLanguages.emplace_back(LanguageRegistration{name, creator, extensions});
+	builtinLanguages.emplace_back(LanguageRegistration{name, std::move(creator), extensions});
 
 	// update indices
 	builtinLanguageNameIndex[name] = index;
@@ -67,7 +67,7 @@ static void completeLanguageDefinition(TextEditor::Language* language, const std
 
 	// handle preprocessor blocks (if required)
 	if (language->preprocess) {
-		static std::vector<std::pair<std::string, std::string>> preprocessorBlocks = {
+		static const std::vector<std::pair<std::string, std::string>> preprocessorBlocks = {
 			{"if", "endif"},
 			{"if", "elsif"},
 			{"if", "else"},
@@ -83,7 +83,7 @@ static void completeLanguageDefinition(TextEditor::Language* language, const std
 
 		uint8_t blockMarkerIndex = 1;
 
-		for (auto& block : preprocessorBlocks) {
+		for (const auto& block : preprocessorBlocks) {
 			uint8_t start;
 			uint8_t end;
 
@@ -119,7 +119,7 @@ static void completeLanguageDefinition(TextEditor::Language* language, const std
 	if (language->keywordBlocks.size()) {
 		uint8_t blockMarkerIndex = 1;
 
-		for (auto& block : language->keywordBlocks) {
+		for (const auto& block : language->keywordBlocks) {
 			uint8_t start;
 			uint8_t end;
 

@@ -28,7 +28,7 @@ void TextEditor::CodeBlocks::update(const Config& config, const Document& docume
 	language = config.language;
 
 	// see if codeblock data is required
-	auto required = language && (showCodeBlockLines || lineFolding);
+	const auto required = language && (showCodeBlockLines || lineFolding);
 
 	if (configChanged && !required) {
 		clear();
@@ -102,7 +102,7 @@ void TextEditor::CodeBlocks::processIndentBasedBlocks(const Document& document) 
 	size_t indent = 0;
 
 	for (auto& block : *this) {
-		auto blockIndent = document[block.start.line].indent;
+		const auto blockIndent = document[block.start.line].indent;
 
 		if (blockIndent > indent) {
 			indent = blockIndent;

@@ -28,7 +28,7 @@ void TextEditor::Transactions::reset() {
 //	TextEditor::Transactions::add
 //
 
-void TextEditor::Transactions::add(std::shared_ptr<Transaction> transaction) {
+void TextEditor::Transactions::add(const std::shared_ptr<Transaction>& transaction) {
 	resize(undoIndex);
 	push_back(transaction);
 	undoIndex++;
@@ -145,7 +145,7 @@ void TextEditor::Transactions::endAggregation() {
 			transaction.setAfterState(at(undoIndex - 1)->getAfterState());
 
 			for (size_t i = aggregationIndex; i < undoIndex; i++) {
-				for (auto& action : *at(i)) {
+				for (const auto& action : *at(i)) {
 					transaction.push_back(action);
 				}
 			}

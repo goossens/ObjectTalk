@@ -237,7 +237,7 @@ void TextEditor::Cursors::update(const Document& document) {
 
 			// merge cursors
 			for (auto cursor = rbegin(); cursor < rend() - 1;) {
-				auto previous = cursor + 1;
+				const auto previous = cursor + 1;
 
 				if (previous->getSelectionEnd() >= cursor->getSelectionEnd()) {
 					// handle case where one cursor completely contains another cursor
@@ -296,7 +296,7 @@ void TextEditor::Cursors::update(const Document& document) {
 //
 
 void TextEditor::Cursors::adjustForInsert(iterator start, DocPos insertStart, DocPos insertEnd, bool includeCurrent) {
-	auto first = includeCurrent ? start : start + 1;
+	const auto first = includeCurrent ? start : start + 1;
 
 	for (auto cursor = first; cursor < end(); cursor++) {
 		cursor->adjustForInsert(insertStart, insertEnd);
@@ -309,7 +309,7 @@ void TextEditor::Cursors::adjustForInsert(iterator start, DocPos insertStart, Do
 //
 
 void TextEditor::Cursors::adjustForDelete(iterator start, DocPos deleteStart, DocPos deleteEnd, bool includeCurrent) {
-	auto first = includeCurrent ? start : start + 1;
+	const auto first = includeCurrent ? start : start + 1;
 
 	for (auto cursor = first; cursor < end(); cursor++) {
 		cursor->adjustForDelete(deleteStart, deleteEnd);

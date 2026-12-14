@@ -145,8 +145,9 @@ void TextEditor::CodeBlocks::processKeywordBasedBlocks(const Document& document)
 							lastBlock.end = DocPos(line, index);
 
 						} else {
-							// set end of block to end of keyword
-							lastBlock.end = DocPos(line, index + language->codeblockIndex2Marker.at(glyph.blockMarker).size());
+							// set end of block to end of keyword and skip keyword
+							lastBlock.end = document.findEndOfToken(DocPos(line, index), Color::keyword);
+							index = lastBlock.end.index - 1;
 						}
 
 						levels.pop_back();

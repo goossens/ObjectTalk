@@ -123,23 +123,21 @@ static void completeLanguageDefinition(TextEditor::Language* language, const std
 			uint8_t start;
 			uint8_t end;
 
-			// setup mapping between keyword strings and internal index
-			if (language->codeblockMarker2Index.find(block.first) == language->codeblockMarker2Index.end()) {
+			// setup mapping between keyword strings and internal IDs
+			if (language->codeblockMarker2Id.find(block.first) == language->codeblockMarker2Id.end()) {
 				start = blockMarkerIndex++;
-				language->codeblockMarker2Index[block.first] = start;
-				language->codeblockIndex2Marker[start] = block.first;
+				language->codeblockMarker2Id[block.first] = start;
 
 			} else {
-				start = language->codeblockMarker2Index[block.first];
+				start = language->codeblockMarker2Id[block.first];
 			}
 
-			if (language->codeblockMarker2Index.find(block.second) == language->codeblockMarker2Index.end()) {
+			if (language->codeblockMarker2Id.find(block.second) == language->codeblockMarker2Id.end()) {
 				end = blockMarkerIndex++;
-				language->codeblockMarker2Index[block.second] = end;
-				language->codeblockIndex2Marker[end] = block.second;
+				language->codeblockMarker2Id[block.second] = end;
 
 			} else {
-				end = language->codeblockMarker2Index[block.second];
+				end = language->codeblockMarker2Id[block.second];
 			}
 
 			// build mapping between block starts and end

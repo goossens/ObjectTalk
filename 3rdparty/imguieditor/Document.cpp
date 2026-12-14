@@ -824,6 +824,22 @@ TextEditor::DocPos TextEditor::Document::findNextNonWhiteSpace(DocPos from) cons
 
 
 //
+//	TextEditor::Document::findEndOfToken
+//
+
+TextEditor::DocPos TextEditor::Document::findEndOfToken(DocPos from, Color color) const {
+	const auto& line = at(from.line);
+	auto index = from.index;
+
+	while (index < line.size() && line[index].color == color) {
+		index++;
+	}
+
+	return DocPos(from.line, index);
+}
+
+
+//
 //	TextEditor::Document::normalizePos
 //
 

@@ -201,9 +201,39 @@ TextEditor::LineState TextEditor::Colorizer::updateLine(Line& line) {
 				Iterator tokenEnd;
 
 				// handle custom tokenizer (if we have one)
-				if (language->customTokenizer&& (tokenEnd = language->customTokenizer(tokenStart, lineEnd, color)) != tokenStart) {
+				if (language->customTokenizer && (tokenEnd = language->customTokenizer(tokenStart, lineEnd, color)) != tokenStart) {
 					const auto size = tokenEnd - tokenStart;
 					setColor(glyph, glyph + size, color);
+
+					// special handling for keywords as we need to determine if they are codeblock markers
+					if (color == Color::keyword) {
+						std::string keyword;
+						ImWchar lastCodepoint = IM_UNICODE_CODEPOINT_INVALID;
+
+						for (auto i = tokenStart; i < tokenEnd; i++) {
+							ImWchar codepoint = *i;
+
+							if (!language->caseSensitive) {
+								codepoint = CodePoint::toLower(codepoint);
+							}
+
+							char utf8[4];
+							auto utf8Size = CodePoint::write(utf8, codepoint);
+
+							// for multiword keywords, we compress internal whitespace sequences
+							if (!CodePoint::isWhiteSpace(codepoint) || !CodePoint::isWhiteSpace(lastCodepoint)) {
+								keyword.append(utf8, utf8Size);
+							}
+
+							lastCodepoint = codepoint;
+						}
+
+						// track as codeblock (if required)
+						if (language->codeblockMarker2Id.find(keyword) != language->codeblockMarker2Id.end()) {
+							glyph->blockMarker = language->codeblockMarker2Id.at(keyword);
+						}
+					}
+
 					glyph += size;
 
 				// do we have an identifier
@@ -228,8 +258,9 @@ TextEditor::LineState TextEditor::Colorizer::updateLine(Line& line) {
 					if (language->keywords.find(identifier) != language->keywords.end()) {
 						color = Color::keyword;
 
-						if (language->codeblockMarker2Index.find(identifier) != language->codeblockMarker2Index.end()) {
-							blockMarker = language->codeblockMarker2Index.at(identifier);
+						// track as codeblock (if required)
+						if (language->codeblockMarker2Id.find(identifier) != language->codeblockMarker2Id.end()) {
+							blockMarker = language->codeblockMarker2Id.at(identifier);
 						}
 
 					} else if (language->declarations.find(identifier) != language->declarations.end()) {

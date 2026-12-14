@@ -14,3 +14,7 @@ target_compile_options(imguieditor PRIVATE
 	$<$<COMPILE_LANG_AND_ID:CXX,AppleClang,Clang,GNU>:-Werror -Wall -Wextra>
 	$<$<COMPILE_LANG_AND_ID:CXX,AppleClang,Clang>:-Wpedantic>
 	$<$<COMPILE_LANG_AND_ID:CXX,MSVC>:/W4 /WX>)
+
+if(APPLE)
+	target_compile_definitions(imguieditor PRIVATE _LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_DEBUG)
+endif()

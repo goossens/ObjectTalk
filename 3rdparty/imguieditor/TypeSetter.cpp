@@ -287,7 +287,7 @@ TextEditor::VisPos TextEditor::TypeSetter::docPos2VisPos(const Document& documen
 //
 
 TextEditor::DocPos TextEditor::TypeSetter::visPos2DocPos(const Document& document, VisPos pos) const {
-	if (pos.row >= size()) {
+	if (pos.row >= size() || at(pos.row).line >= document.size()) {
 		return DocPos(0, 0);
 	}
 

@@ -62,9 +62,6 @@ bool TextEditor::render(const char* title, const ImVec2& size, ImGuiChildFlags c
 			ImGui::SetNextWindowFocus();
 			focusOnEditor = false;
 		}
-
-	} else {
-		firstFrame = false;
 	}
 
 	// cancel any previously unfinish transaction aggregations
@@ -78,6 +75,9 @@ bool TextEditor::render(const char* title, const ImVec2& size, ImGuiChildFlags c
 	ImGui::PushStyleColor(ImGuiCol_ChildBg, ImGui::ColorConvertU32ToFloat4(palette.get(Color::background)));
 
 	if (ImGui::BeginChild(title, size, childFlags, windowFlags)) {
+		// special handling for scrolling after linefold or wordwrap configuration changes
+		preserveScrolling();
+
 		// perform last part of scrolling reset here (as it requires the correct Dear ImGui context)
 		if (resetDearImGuiScrolling) {
 			ImGui::SetScrollX(0.0f);
@@ -93,7 +93,7 @@ bool TextEditor::render(const char* title, const ImVec2& size, ImGuiChildFlags c
 		fontSize = ImGui::GetFontSize();
 		const auto& style = ImGui::GetStyle();
 		fontScaleDpi = style.FontScaleDpi;
-		glyphSize = ImVec2(ImGui::CalcTextSize("#").x, ImGui::GetTextLineHeightWithSpacing() * config.lineSpacing);
+		glyphSize = ImVec2(ImGui::CalcTextSize("#").x, std::floor(ImGui::GetTextLineHeightWithSpacing() * config.lineSpacing));
 
 		// determine current position and visible size
 		cursorScreenPos = ImGui::GetCursorScreenPos();
@@ -101,7 +101,7 @@ bool TextEditor::render(const char* title, const ImVec2& size, ImGuiChildFlags c
 
 		// determine horizontal offsets for folding indicator, line numbers, decorations and text
 		foldIndicatorLeftOffset = config.leftMargin * glyphSize.x;
-		foldIndicatorRightOffset = config.lineFolding ? foldIndicatorLeftOffset + glyphSize.x : foldIndicatorLeftOffset;
+		foldIndicatorRightOffset = config.lineFolding ? foldIndicatorLeftOffset + glyphSize.x * 1.5f: foldIndicatorLeftOffset;
 
 		lineNumberLeftOffset = foldIndicatorRightOffset;
 
@@ -262,6 +262,7 @@ bool TextEditor::render(const char* title, const ImVec2& size, ImGuiChildFlags c
 		transactions.cancelAggregation();
 	}
 
+	firstFrame = false;
 	return documentChanged;
 }
 
@@ -866,8 +867,18 @@ void TextEditor::renderDecorations() {
 
 void TextEditor::renderFoldIndicators() {
 	if (config.lineFolding) {
-		const auto color = palette.get(Color::lineNumber);
-		const auto hoveredColor = palette.get(Color::currentLineNumber);
+		if (config.lineFoldingAutoHide) {
+			const auto increment = ImGui::GetIO().DeltaTime / lineFoldAlphaDuration;
+			const auto absoluteMousePos = ImGui::GetMousePos() - ImGui::GetWindowPos();
+			const auto overIndicators = (absoluteMousePos.x > 0.0f) && (absoluteMousePos.x < lineNumberRightOffset);
+			lineFoldAlpha = std::clamp(lineFoldAlpha + (overIndicators ? increment * 2.0f : -increment), 0.0f, 1.0f);
+
+		} else {
+			lineFoldAlpha = 1.0f;
+		}
+
+		const auto color = ImGui::GetColorU32(palette.get(Color::lineNumber), lineFoldAlpha);
+		const auto hoveredColor = ImGui::GetColorU32(palette.get(Color::currentLineNumber), lineFoldAlpha);
 		const auto size = fontSize * 0.25f;
 
 		for (size_t i = firstVisibleRow; i <= lastVisibleRow; i++) {
@@ -877,11 +888,11 @@ void TextEditor::renderFoldIndicators() {
 			if (typeSetter[i].section == 0) {
 				if (foldingState == FoldingState::foldable || foldingState == FoldingState::folded) {
 					const auto center = ImVec2(
-						ImGui::GetWindowPos().x + foldIndicatorLeftOffset,
+						ImGui::GetWindowPos().x + foldIndicatorLeftOffset + (foldIndicatorRightOffset - foldIndicatorLeftOffset) * 0.5f,
 						cursorScreenPos.y + glyphSize.y * i + fontSize / 2.0f);
 
-					const auto topLeft = center - ImVec2(glyphSize.x / 2.0f, fontSize / 2.0f);
-					const auto bottomRight = center + ImVec2(glyphSize.x / 2.0f, fontSize / 2.0f);
+					const auto topLeft = center - ImVec2(glyphSize.x * 0.5f, fontSize * 0.5f);
+					const auto bottomRight = center + ImVec2(glyphSize.x * 0.5f, fontSize * 0.5f);
 					const auto isHovered = ImGui::IsMouseHoveringRect(topLeft, bottomRight);
 
 					if (foldingState == FoldingState::foldable) {
@@ -1189,7 +1200,6 @@ void TextEditor::renderPopups() {
 bool TextEditor::updateState() {
 	// this function gets called to handle possible changes caused by the API or user interactions
 	// the overlays determine what they need to do to update their state (could be nothing)
-	preserveScrolling();
 	colorizer.update(config, document);
 	bracketeer.update(config, document);
 	codeBlocks.update(config, document);
@@ -1240,31 +1250,6 @@ bool TextEditor::updateState() {
 	totalSize = ImVec2(width, height);
 
 	return documentChanged;
-}
-
-
-//
-//	TextEditor::preserveScrolling
-//
-
-void TextEditor::preserveScrolling() {
-	// this only applies when wordwrap settings are changed
-	if (oldWordWrap != config.wordWrap || (oldWordWrap && oldWordWrapColumns != config.wordWrapColumns)) {
-		// see if we can scroll to preserve the first visible line
-		// but we ensure rows are in bounds and we don't overrule outstanding scroll requests
-		if (firstVisibleRow < typeSetter.size() &&
-			scrollToLineNumber == invalidIndex &&
-			scrollToDocPos.line == invalidIndex) {
-
-			float unused;
-			const auto firstVisibleLineFraction = std::modf(ImGui::GetScrollY() / glyphSize.y, &unused);
-			const auto previousFirstLine = visPos2DocPos(VisPos(firstVisibleRow, 0)).line;
-			scrollToLine(previousFirstLine, Scroll::alignTop, firstVisibleLineFraction);
-		}
-	}
-
-	oldWordWrap = config.wordWrap;
-	oldWordWrapColumns = config.wordWrapColumns;
 }
 
 
@@ -2197,6 +2182,36 @@ void TextEditor::scrollToLine(size_t line, Scroll alignment, float fraction) {
 
 	if (config.lineFolding) {
 		lineFold.unfoldAroundLine(document, line);
+	}
+}
+
+
+//
+//	TextEditor::preserveScrolling
+//
+
+void TextEditor::preserveScrolling() {
+	// this only applies when linefolding or wordwrap settings are changed
+	if (oldLineFolding != config.lineFolding ||
+		oldWordWrap != config.wordWrap ||
+		(oldWordWrap && oldWordWrapColumns != config.wordWrapColumns)) {
+
+		// see if we can scroll to preserve the first visible line
+		// but we ensure state is correct and we don't overrule outstanding scroll requests
+		if (!firstFrame &&
+			!document.isUpdated() &&
+			scrollToLineNumber == invalidIndex &&
+			scrollToDocPos.line == invalidIndex) {
+
+			float unused;
+			const auto firstVisibleLineFraction = std::modf(ImGui::GetScrollY() / glyphSize.y, &unused);
+			const auto previousFirstLine = visPos2DocPos(VisPos(firstVisibleRow, 0)).line;
+			scrollToLine(previousFirstLine, Scroll::alignTop, firstVisibleLineFraction);
+		}
+
+		oldLineFolding = config.lineFolding;
+		oldWordWrap = config.wordWrap;
+		oldWordWrapColumns = config.wordWrapColumns;
 	}
 }
 

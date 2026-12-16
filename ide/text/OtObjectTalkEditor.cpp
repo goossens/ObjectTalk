@@ -24,8 +24,10 @@ OtObjectTalkEditor::OtObjectTalkEditor() {
 	diff.SetLanguage(language);
 
 	// configure editor options
+	editor.SetLineSpacing(1.2f);
 	editor.SetShowMiniMapEnabled(true);
 	editor.SetLineFoldingEnabled(true);
+	editor.SetLineFoldingAutoHideEnabled(true);
 
 	// activate autocomplete
 	trieAutoComplete.Connect(&editor);

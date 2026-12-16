@@ -146,8 +146,10 @@ public:
 	inline bool IsShowingCodeBlockLines() const { return config.showCodeBlockLines; }
 	inline void SetCompletePairedGlyphs(bool value) { config.completePairedGlyphs = value; }
 	inline bool IsCompletingPairedGlyphs() const { return config.completePairedGlyphs; }
-	inline void SetLineFoldingEnabled(bool value) { config.lineFolding = value; if (value) { config.showMatchingBrackets = true; } }
+	inline void SetLineFoldingEnabled(bool value) { config.lineFolding = value; }
 	inline bool IsLineFoldingEnabled() const { return config.lineFolding; }
+	inline void SetLineFoldingAutoHideEnabled(bool value) { config.lineFoldingAutoHide = value; }
+	inline bool IsLineFoldingAutoHideEnabled() const { return config.lineFoldingAutoHide; }
 	inline void SetOverwriteEnabled(bool value) { config.overwrite = value; }
 	inline bool IsOverwriteEnabled() const { return config.overwrite; }
 	inline void SetLeftMargin(size_t value) { config.leftMargin = value; } // margins are expressed in glyphs
@@ -1296,6 +1298,7 @@ protected:
 		bool showCodeBlockLines = true;
 		bool completePairedGlyphs = true;
 		bool lineFolding = false;
+		bool lineFoldingAutoHide = false;
 		bool overwrite = false;
 		bool panMode = true;
 		bool showPanScrollIndicator = true;
@@ -2245,7 +2248,6 @@ protected:
 
 	// update editor state after changes caused by API calls or user interactions
 	bool updateState();
-	void preserveScrolling();
 
 	// keyboard and mouse interactions
 	void handleKeyboardInputs();
@@ -2310,6 +2312,7 @@ protected:
 	// scrolling support
 	void setCursor(DocPos pos);
 	void scrollToLine(size_t line, Scroll alignment, float fraction=0.0f);
+	void preserveScrolling();
 	void handlePossibleScrolling();
 	void makeCursorVisible();
 	void resetScrolling();
@@ -2468,10 +2471,10 @@ protected:
 	float smoothScrollTargetY = -1.0f;
 	float smoothScrollTime = 0.0f;
 	static constexpr float smoothScrollDuration = 0.3f;
-	bool resetDearImGuiScrolling = false;
-
+	bool oldLineFolding = false;
 	bool oldWordWrap = false;
 	size_t oldWordWrapColumns = 0;
+	bool resetDearImGuiScrolling = false;
 
 	size_t decoratorWidth = 0;
 	std::function<void(Decorator&)> decoratorCallback;
@@ -2518,6 +2521,8 @@ protected:
 	bool selectingText = false;
 	bool selectingColumn = false;
 	bool deletesHappened = false;
+	float lineFoldAlpha = 0.0f;
+	static constexpr float lineFoldAlphaDuration = 0.6f;
 	std::function<void()> delayedChangeCallback;
 	std::chrono::milliseconds delayedChangeDelay;
 	std::chrono::system_clock::time_point delayedChangeReportTime;

@@ -58,7 +58,7 @@ public:
 		auto changed = OtUi::selectorEnum("MIDI Source", &midiSource, midiSources, MidiSourceCount);
 
 		if (changed) {
-			messages.clear();
+			reset = true;
 		}
 
 		switch (midiSource) {
@@ -199,10 +199,21 @@ public:
 
 	// process MIDI events from selected source
 	void processEvents(std::function<void(OtMidiMessage)> callback) {
+		std::lock_guard<std::mutex> guard(mutex);
+
+		if (reset) {
+			if (midifile.isValid() && midifile.isPlaying()) {
+				midifile.stop();
+				midifile.setLooping(false);
+			}
+
+			messages.clear();
+			callback(OtMidiAllNotesOff(0));
+			reset = false;
+		}
+
 		switch (midiSource) {
 			case MidiSource::keyboard: {
-				std::lock_guard<std::mutex> guard(mutex);
-
 				for (auto& message : messages) {
 					callback(message);
 				}
@@ -212,8 +223,6 @@ public:
 			}
 
 			case MidiSource::midiFile: {
-				std::lock_guard<std::mutex> guard(mutex);
-
 				midifile.process([&](OtMidiMessage message) {
 					if (message->isNoteOn()) {
 						auto note = message->getKeyNumber();
@@ -232,12 +241,7 @@ public:
 						}
 
 					} else if (message->isAllNotesOff()) {
-						for (size_t i = 0; i < 128; i++) {
-							if (keyPressed[i]) {
-								callback(OtMidiNoteOff(message->getChannel(), static_cast<int>(i), 0));
-								keyPressed[i] = false;
-							}
-						}
+						callback(message);
 					}
 				});
 
@@ -268,6 +272,12 @@ public:
 				velocity = message->getVelocity() / 128.0f;
 				gate = false;
 				noteOff = true;
+
+			} else if (message->isAllNotesOff()) {
+				velocity = 0.0f;
+				gate = false;
+				noteOff = true;
+				keyPressed.fill(false);
 			}
 		});
 
@@ -317,6 +327,7 @@ private:
 	std::array<bool, 128> keyPressed = {false};
 	int currentNote = -1;
 	OtMidiBuffer messages;
+	bool reset = false;
 
 	std::mutex mutex;
 

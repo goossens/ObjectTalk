@@ -27,6 +27,7 @@
 #include "OtMidiBuffer.h"
 #include "OtMidiFile.h"
 #include "OtMidiFileAsset.h"
+#include "OtMidiInputDevice.h"
 #include "OtMidiMessage.h"
 
 
@@ -151,10 +152,44 @@ public:
 				}
 
 				if (!asset.isReady()) { ImGui::EndDisabled(); }
+				break;
 			}
 
-			case MidiSource::device:
-				break;
+			case MidiSource::device: {
+				auto count = midiDevice.getPortCount();
+
+				if (ImGui::BeginCombo("Midi Input", portName.c_str())) {
+					if (ImGui::Selectable("None", portName.empty())) {
+						if (portName.size()) {
+							portName.clear();
+							changed = true;
+						}
+					}
+
+					for (size_t i = 0; i < count; i++) {
+						const auto name = midiDevice.getPortName(i);
+
+						if (ImGui::Selectable(name.c_str(), name == portName)) {
+							if (name != portName) {
+								portName = name;
+								changed = true;
+							}
+						}
+
+						if (name == portName) {
+							ImGui::SetItemDefaultFocus();
+						}
+					}
+
+					ImGui::EndCombo();
+				}
+
+				updateDeviceStatus();
+
+				if (portName.size() && !midiDevice.isPortOpen()) {
+					ImGui::GetWindowDrawList()->AddRect(ImGui::GetItemRectMin(), ImGui::GetItemRectMax(), IM_COL32(255, 0, 0, 255));
+				}
+			}
 		}
 
 		ImGui::PopItemWidth();
@@ -179,6 +214,7 @@ public:
 			}
 
 			case MidiSource::device: {
+				height += ImGui::GetFrameHeightWithSpacing();
 				break;
 			}
 		}
@@ -190,11 +226,13 @@ public:
 	inline void customSerialize(nlohmann::json* data, std::string* basedir) override {
 		(*data)["midiSource"] = midiSource;
 		(*data)["midiFile"] = OtAssetSerialize(asset.getPath(), basedir);
+		(*data)["portName"] = portName;
 	}
 
 	inline void customDeserialize(nlohmann::json* data, std::string* basedir) override {
 		midiSource = data->value("midiSource", MidiSource::keyboard);
 		asset = OtAssetDeserialize(data, "midiFile", basedir);
+		portName = data->value("portName", "");
 	}
 
 	// process MIDI events from selected source
@@ -249,6 +287,28 @@ public:
 			}
 
 			case MidiSource::device: {
+				midiDevice.process([&](OtMidiMessage message) {
+					if (message->isNoteOn()) {
+						auto note = message->getKeyNumber();
+
+						if (!keyPressed[note]) {
+							keyPressed[note] = true;
+							callback(message);
+						}
+
+					} else if (message->isNoteOff()) {
+						auto note = message->getKeyNumber();
+
+						if (keyPressed[note]) {
+							keyPressed[note] = false;
+							callback(message);
+						}
+
+					} else if (message->isAllNotesOff()) {
+						callback(message);
+					}
+				});
+
 				break;
 			}
 		}
@@ -316,6 +376,7 @@ private:
 
 	MidiSource midiSource = MidiSource::keyboard;
 	OtAsset<OtMidiFileAsset> asset;
+	std::string portName;
 
 	// work variables
 	float freq = 440.0f;
@@ -323,6 +384,7 @@ private:
 	bool gate = false;
 
 	OtMidiFile midifile;
+	OtMidiInputDevice midiDevice;
 
 	std::array<bool, 128> keyPressed = {false};
 	int currentNote = -1;
@@ -334,6 +396,28 @@ private:
 	OtCircuitPin midiOutput;
 	OtCircuitPin freqOutput;
 	OtCircuitPin gateOutput;
+
+	// support functions
+	void updateDeviceStatus() {
+		if (midiSource == MidiSource::device) {
+			if (portName != midiDevice.getCurrentPort()) {
+					midiDevice.openPort(portName);
+
+			} else if (portName.size() && !midiDevice.isPortOpen()) {
+				if (midiDevice.isPortAvailable(portName)) {
+					midiDevice.openPort(portName);
+				}
+
+			} else if (portName.size() && midiDevice.isPortOpen()) {
+				if (!midiDevice.isPortAvailable(portName)) {
+					midiDevice.closePort();
+				}
+
+			} else if (!portName.size() && midiDevice.isPortOpen()) {
+				midiDevice.closePort();
+			}
+		}
+	}
 };
 
 static OtCircuitFactoryRegistration<OtMidiInputCircuit> registration;

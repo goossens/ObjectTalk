@@ -120,7 +120,7 @@ void OtMidiFile::resume() {
 //	OtMidiFile::process
 //
 
-void OtMidiFile::process(std::function<void(OtMidiMessage)> callback) {
+void OtMidiFile::process(std::function<void(const OtMidiMessage&)> callback) {
 	if (events && playingFlag) {
 		// determine current play time by adding interval since last run
 		auto now = SDL_GetTicks();

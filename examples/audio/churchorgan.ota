@@ -23,6 +23,7 @@
 					"type": "control"
 				}
 			],
+			"portName": "",
 			"title": "MIDI Input",
 			"type": "MIDI Input",
 			"x": 17.0,

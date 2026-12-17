@@ -54,7 +54,7 @@ public:
 
 	// process next event (if required)
 	// callbacks are called for relevant events
-	void process(std::function<void(OtMidiMessage)> callback);
+	void process(std::function<void(const OtMidiMessage&)> callback);
 
 	// see if MIDI files are identical
 	inline bool operator==(OtMidiFile& rhs) { return events == rhs.events; }

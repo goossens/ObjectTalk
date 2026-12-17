@@ -877,8 +877,8 @@ void TextEditor::renderFoldIndicators() {
 			lineFoldAlpha = 1.0f;
 		}
 
-		const auto color = ImGui::GetColorU32(palette.get(Color::lineNumber), lineFoldAlpha);
 		const auto hoveredColor = ImGui::GetColorU32(palette.get(Color::currentLineNumber), lineFoldAlpha);
+		const auto color = config.lineFoldingAutoHide ? hoveredColor : ImGui::GetColorU32(palette.get(Color::lineNumber), lineFoldAlpha);
 		const auto size = fontSize * 0.25f;
 
 		for (size_t i = firstVisibleRow; i <= lastVisibleRow; i++) {

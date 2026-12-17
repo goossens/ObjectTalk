@@ -29,7 +29,7 @@
 //
 
 static constexpr ImU32 gridColor = IM_COL32(200, 200, 200, 40);
-static constexpr ImU32 rubberBandBackgroundColor = IM_COL32(5, 130, 255,  64);
+static constexpr ImU32 rubberBandBackgroundColor = IM_COL32(5, 130, 255, 64);
 static constexpr ImU32 rubberBandOutlineColor = IM_COL32(5, 130, 255, 192);
 static constexpr ImU32 nodeBackgroundColor = IM_COL32(60, 60, 60, 128);
 static constexpr ImU32 nodeOutlineColor = IM_COL32(100, 100, 100, 255);

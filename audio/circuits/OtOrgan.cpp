@@ -87,7 +87,7 @@ public:
 	};
 
 	static constexpr const char* circuitName = "Organ";
-	static constexpr OtCircuitClass::Category circuitCategory = OtCircuitClass::Category::generator;
+	static constexpr OtCircuitClass::Category circuitCategory = OtCircuitClass::Category::instrument;
 
 private:
 	// work variables

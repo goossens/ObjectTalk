@@ -106,7 +106,7 @@ public:
 	};
 
 	static constexpr const char* circuitName = "Monophonic Sampler";
-	static constexpr OtCircuitClass::Category circuitCategory = OtCircuitClass::Category::generator;
+	static constexpr OtCircuitClass::Category circuitCategory = OtCircuitClass::Category::instrument;
 
 private:
 	// properties

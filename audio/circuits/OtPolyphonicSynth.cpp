@@ -77,7 +77,7 @@ public:
 	};
 
 	static constexpr const char* circuitName = "Polyphonic Synth";
-	static constexpr OtCircuitClass::Category circuitCategory = OtCircuitClass::Category::generator;
+	static constexpr OtCircuitClass::Category circuitCategory = OtCircuitClass::Category::instrument;
 
 private:
 	// properties

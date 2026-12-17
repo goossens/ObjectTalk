@@ -26,7 +26,7 @@
 //
 
 static constexpr ImU32 gridColor = IM_COL32(200, 200, 200, 40);
-static constexpr ImU32 rubberBandBackgroundColor = IM_COL32(5, 130, 255,  64);
+static constexpr ImU32 rubberBandBackgroundColor = IM_COL32(5, 130, 255, 64);
 static constexpr ImU32 rubberBandOutlineColor = IM_COL32(5, 130, 255, 192);
 static constexpr ImU32 circuitBackgroundColor = IM_COL32(60, 60, 60, 128);
 static constexpr ImU32 circuitOutlineColor = IM_COL32(100, 100, 100, 255);
@@ -40,14 +40,15 @@ static constexpr ImU32 errorTooltipColor = IM_COL32(128, 0, 32, 255);
 static constexpr ImU32 circuitColors[] = {
 	IM_COL32(125, 45, 75, 255),		// input
 	IM_COL32(60, 30, 40, 255),		// output
-	IM_COL32(0, 70, 170, 255),		// generator
+	IM_COL32(110, 25, 0, 255),		// generator
+	IM_COL32(0, 70, 170, 255),		// instrument
 	IM_COL32(120, 115, 55, 255),	// processor
 	IM_COL32(55, 95, 130, 255),		// amp
 	IM_COL32(15, 125, 115, 255),	// effect
 	IM_COL32(30, 130, 0, 255),		// equalizer
 	IM_COL32(80, 130, 170, 255),	// converter
 	IM_COL32(50, 50, 90, 255)		// probe
-	};
+};
 
 static constexpr ImU32 pinColors[] = {
 	IM_COL32(180, 90, 0, 255),		// mono

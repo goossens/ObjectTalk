@@ -3,8 +3,8 @@
 		{
 			"id": 1315334498,
 			"inputs": [],
-			"midiFile": "assets/freude.mid",
-			"midiSource": 0,
+			"midiFile": "assets/toccata.mid",
+			"midiSource": 1,
 			"on": true,
 			"outputs": [
 				{
@@ -23,102 +23,53 @@
 					"type": "control"
 				}
 			],
+			"portName": "",
 			"title": "MIDI Input",
 			"type": "MIDI Input",
-			"x": 17.0,
-			"y": 315.0
+			"x": 6.0,
+			"y": 385.0
 		},
 		{
-			"attack": 0.10000000149011612,
-			"decay": 0.800000011920929,
-			"id": 3801042963,
+			"id": 3526170330,
 			"inputs": [
 				{
-					"id": 2235339939,
-					"name": "Trigger",
-					"type": "control"
+					"id": 3120885526,
+					"name": "MIDI",
+					"type": "midi"
 				}
 			],
 			"on": true,
+			"organFifteenth": 0.36000001430511475,
+			"organFlute": 0.4300000071525574,
+			"organFoundation": 0.7900000214576721,
+			"organFrequency": 440.0,
+			"organNasard": 0.5199999809265137,
+			"organPrincipal": 0.5,
+			"organTierce": 0.4699999988079071,
+			"organTuning": 0.0,
 			"outputs": [
 				{
-					"id": 3111468910,
-					"name": "Output",
-					"type": "control"
-				}
-			],
-			"release": 1.8029999732971191,
-			"sustain": 0.6700000166893005,
-			"title": "Envelope",
-			"type": "Envelope",
-			"x": 351.0,
-			"y": 419.0
-		},
-		{
-			"fifteenth": 0.4399999976158142,
-			"flute": 0.4000000059604645,
-			"foundation": 0.800000011920929,
-			"frequency": 440.0,
-			"id": 4109010144,
-			"inputs": [
-				{
-					"id": 1839089477,
-					"name": "Freq",
-					"tuning": 0.0,
-					"type": "frequency"
-				}
-			],
-			"nasard": 0.20000000298023224,
-			"on": true,
-			"outputs": [
-				{
-					"attenuation": 1.0,
-					"id": 362007893,
+					"id": 1981747105,
 					"name": "Output",
 					"type": "mono"
 				}
 			],
-			"principal": 0.5799999833106995,
-			"tierce": 0.15000000596046448,
 			"title": "Organ",
 			"type": "Organ",
-			"x": 322.0,
-			"y": 50.0
+			"vcaAttack": 0.009999999776482582,
+			"vcaDecay": 0.7919999957084656,
+			"vcaGate": 0.0,
+			"vcaRelease": 1.8589999675750732,
+			"vcaSustain": 0.800000011920929,
+			"vcaVolume": 1.0,
+			"x": 417.0,
+			"y": 335.0
 		},
 		{
-			"id": 3569591617,
+			"id": 3923438763,
 			"inputs": [
 				{
-					"id": 1337454414,
-					"name": "Input",
-					"type": "mono"
-				},
-				{
-					"attenuation": 1.0,
-					"id": 2718563792,
-					"name": "CV",
-					"type": "control"
-				}
-			],
-			"on": true,
-			"outputs": [
-				{
-					"attenuation": 0.5400000214576721,
-					"id": 470986240,
-					"name": "Output",
-					"type": "mono"
-				}
-			],
-			"title": "VCA",
-			"type": "VCA",
-			"x": 723.0,
-			"y": 368.0
-		},
-		{
-			"id": 1460307938,
-			"inputs": [
-				{
-					"id": 3978828348,
+					"id": 4267020127,
 					"name": "Input",
 					"type": "mono"
 				}
@@ -127,7 +78,7 @@
 			"on": true,
 			"outputs": [
 				{
-					"id": 1492965834,
+					"id": 2098382906,
 					"name": "Output",
 					"type": "stereo"
 				}
@@ -136,16 +87,16 @@
 			"rightDelayTime": 0.0,
 			"title": "Mono to Stereo",
 			"type": "Mono to Stereo",
-			"x": 891.0,
-			"y": 234.0
+			"x": 622.0,
+			"y": 202.0
 		},
 		{
-			"amount": 0.6499999761581421,
-			"damping": 0.5099999904632568,
-			"id": 1123949916,
+			"amount": 0.6700000166893005,
+			"damping": 0.41999998688697815,
+			"id": 217838698,
 			"inputs": [
 				{
-					"id": 1744609566,
+					"id": 1336577720,
 					"name": "Input",
 					"type": "stereo"
 				}
@@ -153,17 +104,17 @@
 			"on": true,
 			"outputs": [
 				{
-					"id": 972484861,
+					"id": 1776611848,
 					"name": "Output",
 					"type": "stereo"
 				}
 			],
-			"size": 0.8899999856948853,
-			"spread": 0.7699999809265137,
+			"size": 0.75,
+			"spread": 0.6899999976158142,
 			"title": "Freeverb",
 			"type": "Freeverb",
-			"x": 1161.0,
-			"y": 100.0
+			"x": 895.0,
+			"y": 67.0
 		},
 		{
 			"id": 278093283,
@@ -178,68 +129,52 @@
 			"outputs": [],
 			"title": "Speaker Out",
 			"type": "Speaker Out",
-			"x": 1259.0,
-			"y": 13.0
+			"x": 1266.0,
+			"y": 68.0
 		},
 		{
-			"id": 114885135,
+			"id": 3739497787,
 			"inputs": [
 				{
-					"attenuation": 1.0,
-					"id": 714871578,
-					"name": "Input",
-					"type": "mono"
+					"id": 2798327178,
+					"name": "MIDI",
+					"type": "midi"
 				}
 			],
 			"on": true,
 			"outputs": [],
-			"title": "Spectrum Analyzer",
-			"type": "Spectrum Analyzer",
-			"x": 891.0,
-			"y": 516.0
+			"title": "MIDI Probe",
+			"type": "MIDI Probe",
+			"x": 417.0,
+			"y": 464.0
 		}
 	],
 	"metadata": {},
 	"wires": [
 		{
-			"from": 2895604225,
-			"id": 3790351241,
-			"to": 2235339939
+			"from": 2098382906,
+			"id": 2600943465,
+			"to": 1336577720
 		},
 		{
-			"from": 3111468910,
-			"id": 516761903,
-			"to": 2718563792
-		},
-		{
-			"from": 470986240,
-			"id": 2098922714,
-			"to": 714871578
-		},
-		{
-			"from": 470986240,
-			"id": 3253063295,
-			"to": 3978828348
-		},
-		{
-			"from": 1492965834,
-			"id": 2678855197,
-			"to": 1744609566
-		},
-		{
-			"from": 972484861,
-			"id": 3880590529,
+			"from": 1776611848,
+			"id": 2185072627,
 			"to": 248961618
 		},
 		{
-			"from": 3935145354,
-			"id": 2064136720,
-			"to": 1839089477
+			"from": 608218665,
+			"id": 2711986256,
+			"to": 2798327178
 		},
 		{
-			"from": 362007893,
-			"id": 187476726,
-			"to": 1337454414
+			"from": 608218665,
+			"id": 18876702,
+			"to": 3120885526
+		},
+		{
+			"from": 1981747105,
+			"id": 3724105415,
+			"to": 4267020127
 		}
 	]
 }

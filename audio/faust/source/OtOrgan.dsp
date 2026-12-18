@@ -32,12 +32,15 @@ flutePipe(f) = pipe with {
 	pipe = fundamental + h2 + h3 + breath;
 };
 
-foundation8 = hslider("[01]Foundation[style:knob]", 0.8, 0, 1, 0.01);
-principal4 = hslider("[02]Principal[style:knob]", 0.5, 0, 1, 0.01);
-fifteenth2 = hslider("[03]Fifteenth[style:knob]", 0.3, 0, 1, 0.01);
-flute8 = hslider("[04]Flute[style:knob]", 0.4, 0, 1, 0.01);
-nasard = hslider("[05]Nasard[style:knob]", 0.2, 0, 1, 0.01);
-tierce = hslider("[06]Tierce[style:knob]", 0.15, 0, 1, 0.01);
+organGroup(x) = vgroup("[0]Organ", x);
+frequency = organGroup(hslider("[1]Frequency", 440, 60, 10000, 1));
+tuning = organGroup(hslider("[2]Tuning", 0, -4800, 4800, 0.01));
+foundation8 = organGroup(hslider("[3]Foundation", 0.8, 0, 1, 0.01));
+principal4 = organGroup(hslider("[4]Principal", 0.5, 0, 1, 0.01));
+fifteenth2 = organGroup(hslider("[5]Fifteenth", 0.3, 0, 1, 0.01));
+flute8 = organGroup(hslider("[6]Flute", 0.4, 0, 1, 0.01));
+nasard = organGroup(hslider("[7]Nasard", 0.2, 0, 1, 0.01));
+tierce = organGroup(hslider("[8]Tierce", 0.15, 0, 1, 0.01));
 
 organ(freq) = (
 	// foundation 8(fundamental)
@@ -59,4 +62,13 @@ organ(freq) = (
 	flutePipe(freq * 5) * tierce * 0.5
 ) / 5;
 
-process(freq) = hgroup("Organ", organ(freq));
+vcaGroup(x) = hgroup("[10]Vca", x);
+gateVca = vcaGroup(button("[11]Gate"));
+attackVca = vcaGroup(vslider("[12]Attack[format: %.3fs][style:knob][scale:log]", 0.01, 0, 10, 0.1));
+decayVca = vcaGroup(vslider("[13]Decay[format: %.3fs][style:knob][scale:log]", 0.05, 0, 10, 0.1));
+sustainVca = vcaGroup(vslider("[14]Sustain[format: %.2f][style:knob]", 0.8, 0, 1, 1));
+releaseVca = vcaGroup(vslider("[15]Release[format: %.3fs][style:knob][scale:log]", 0.03, 0, 10, 0.1));
+volumeVca = vcaGroup(hslider("[16]Volume[style:knob]", 1, 0, 2, 0.01));
+vca = volumeVca * en.adsre(attackVca, decayVca, sustainVca, releaseVca, gateVca);
+
+process = organ(frequency * ba.cent2ratio(tuning)) * vca;

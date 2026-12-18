@@ -43,24 +43,24 @@ inline int faust_wrap_mul(int a, int b) { return int((unsigned int)a * (unsigned
 
 
 //
-//  OtVoice
+//  OtSynthVoice
 //
 
-class OtVoiceSIG0 {
+class OtSynthVoiceSIG0 {
 protected:
 	int iVec4[2];
 	int iRec8[2];
 	int fSampleRate;
 
 public:
-	int getNumInputsOtVoiceSIG0() {
+	int getNumInputsOtSynthVoiceSIG0() {
 		return 0;
 	}
-	int getNumOutputsOtVoiceSIG0() {
+	int getNumOutputsOtSynthVoiceSIG0() {
 		return 1;
 	}
 
-	void instanceInitOtVoiceSIG0([[maybe_unused]] int sample_rate) {
+	void instanceInitOtSynthVoiceSIG0([[maybe_unused]] int sample_rate) {
 		fSampleRate = sample_rate;
 		for (int l7 = 0; l7 < 2; l7 = faust_wrap_add(l7, 1)) {
 			iVec4[l7] = 0;
@@ -70,7 +70,7 @@ public:
 		}
 	}
 
-	void fillOtVoiceSIG0(int count, double* table) {
+	void fillOtSynthVoiceSIG0(int count, double* table) {
 		for (int i1 = 0; i1 < count; i1 = faust_wrap_add(i1, 1)) {
 			iVec4[0] = 1;
 			iRec8[0] = (faust_wrap_add(iVec4[1], iRec8[1])) % 65536;
@@ -82,18 +82,18 @@ public:
 
 };
 
-static OtVoiceSIG0* newOtVoiceSIG0() { return (OtVoiceSIG0*)new OtVoiceSIG0(); }
-static void deleteOtVoiceSIG0(OtVoiceSIG0* dsp) { delete dsp; }
+static OtSynthVoiceSIG0* newOtSynthVoiceSIG0() { return (OtSynthVoiceSIG0*)new OtSynthVoiceSIG0(); }
+static void deleteOtSynthVoiceSIG0(OtSynthVoiceSIG0* dsp) { delete dsp; }
 
-static double ftbl0OtVoiceSIG0[65536];
-static double OtVoice_faustpower2_f(double value_f) {
+static double ftbl0OtSynthVoiceSIG0[65536];
+static double OtSynthVoice_faustpower2_f(double value_f) {
 	return value_f * value_f;
 }
-static double OtVoice_faustpower4_f(double value_f) {
+static double OtSynthVoice_faustpower4_f(double value_f) {
 	return value_f * value_f * value_f * value_f;
 }
 
-class OtVoice : public OtFaust {
+class OtSynthVoice : public OtFaust {
 protected:
 	int fSampleRate;
 	double fConst0;
@@ -171,15 +171,15 @@ protected:
 	double fRec0[2];
 
 public:
-	OtVoice() {
+	OtSynthVoice() {
 		init(OtAudioSettings::sampleRate);
 	}
 
 	inline void metadata(Meta* m) {
 		m->declare("basics.lib/name", "Faust Basic Element Library");
 		m->declare("basics.lib/version", "1.23.10");
-		m->declare("category", "Generator");
-		m->declare("compile_options", "-lang cpp -fpga-mem-th 4 -ct 1 -cn OtVoice -scn OtFaust -es 1 -mcd 16 -mdd 1024 -mdy 33 -double -ftz 0");
+		m->declare("category", "Instrument");
+		m->declare("compile_options", "-lang cpp -fpga-mem-th 4 -ct 1 -cn OtSynthVoice -scn OtFaust -es 1 -mcd 16 -mdd 1024 -mdy 33 -double -ftz 0");
 		m->declare("envelopes.lib/adsre:author", "Julius O. Smith III");
 		m->declare("envelopes.lib/adsre:licence", "LicenseRef-STK-4.3");
 		m->declare("envelopes.lib/author", "GRAME");
@@ -187,7 +187,7 @@ public:
 		m->declare("envelopes.lib/license", "LicenseRef-LGPL-2.1-or-later-with-Faust-exception");
 		m->declare("envelopes.lib/name", "Faust Envelope Library");
 		m->declare("envelopes.lib/version", "1.3.5");
-		m->declare("filename", "OtVoice.dsp");
+		m->declare("filename", "OtSynthVoice.dsp");
 		m->declare("filters.lib/dcblocker:author", "Julius O. Smith III");
 		m->declare("filters.lib/dcblocker:copyright", "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>");
 		m->declare("filters.lib/dcblocker:license", "LicenseRef-STK-4.3");
@@ -211,7 +211,7 @@ public:
 		m->declare("maths.lib/license", "LicenseRef-LGPL-2.1-or-later-with-Faust-exception");
 		m->declare("maths.lib/name", "Faust Math Library");
 		m->declare("maths.lib/version", "2.9.6");
-		m->declare("name", "Voice");
+		m->declare("name", "Synth Voice");
 		m->declare("noises.lib/name", "Faust Noise Generator Library");
 		m->declare("noises.lib/version", "1.9.3");
 		m->declare("oscillators.lib/lf_sawpos:author", "Bart Brouns, revised by Stéphane Letz");
@@ -244,10 +244,10 @@ public:
 	}
 
 	static void classInit([[maybe_unused]] int sample_rate) {
-		OtVoiceSIG0* sig0 = newOtVoiceSIG0();
-		sig0->instanceInitOtVoiceSIG0(sample_rate);
-		sig0->fillOtVoiceSIG0(65536, ftbl0OtVoiceSIG0);
-		deleteOtVoiceSIG0(sig0);
+		OtSynthVoiceSIG0* sig0 = newOtSynthVoiceSIG0();
+		sig0->instanceInitOtSynthVoiceSIG0(sample_rate);
+		sig0->fillOtSynthVoiceSIG0(65536, ftbl0OtSynthVoiceSIG0);
+		deleteOtSynthVoiceSIG0(sig0);
 	}
 
 	inline void instanceConstants([[maybe_unused]] int sample_rate) {
@@ -527,13 +527,13 @@ public:
 			fRec9[0] = fTemp6 - std::floor(fTemp6);
 			double fTemp7 = -1.0 + 2.0 * fRec9[0];
 			double fTemp8 = -1.0 + 2.0 * (1.0 - std::fabs(fTemp7));
-			double fTemp9 = std::tan(fConst2 * (fSlow1 + fRec5[0]) * std::pow(2.0, fSlow2 * (fTemp2 + fRec7[0]) + fSlow10 * ((iSlow12) ? ((iSlow17) ? -1.0 + 2.0 * static_cast<double>(fRec9[0] <= 0.7) : ((iSlow18) ? -1.0 + 2.0 * static_cast<double>(fRec9[0] <= 0.5) : fTemp7)) : ((iSlow13) ? ((iSlow16) ? 0.75 * fTemp8 + 0.25 * fTemp7 : fTemp8) : ((iSlow14) ? ftbl0OtVoiceSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec9[0]), 65535))] : 0.0)))));
+			double fTemp9 = std::tan(fConst2 * (fSlow1 + fRec5[0]) * std::pow(2.0, fSlow2 * (fTemp2 + fRec7[0]) + fSlow10 * ((iSlow12) ? ((iSlow17) ? -1.0 + 2.0 * static_cast<double>(fRec9[0] <= 0.7) : ((iSlow18) ? -1.0 + 2.0 * static_cast<double>(fRec9[0] <= 0.5) : fTemp7)) : ((iSlow13) ? ((iSlow16) ? 0.75 * fTemp8 + 0.25 * fTemp7 : fTemp8) : ((iSlow14) ? ftbl0OtSynthVoiceSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec9[0]), 65535))] : 0.0)))));
 			double fTemp10 = ((iTemp5) ? 0.0 : fSlow25 + fRec10[1]);
 			fRec10[0] = fTemp10 - std::floor(fTemp10);
 			double fTemp11 = static_cast<double>(iVec0[1]);
 			double fTemp12 = ((iTemp5) ? 0.0 : fSlow31 + fRec12[1]);
 			fRec12[0] = fTemp12 - std::floor(fTemp12);
-			double fTemp13 = OtVoice_faustpower2_f(-1.0 + 2.0 * fRec12[0]);
+			double fTemp13 = OtSynthVoice_faustpower2_f(-1.0 + 2.0 * fRec12[0]);
 			fVec5[0] = fTemp13;
 			double fTemp14 = fSlow30 * fTemp11 * (fTemp13 - fVec5[1]);
 			fVec6[IOTA0 & 4095] = fTemp14;
@@ -548,7 +548,7 @@ public:
 			fRec14[0] = fTemp20 - std::floor(fTemp20);
 			double fTemp21 = ((iTemp5) ? 0.0 : fSlow64 + fRec16[1]);
 			fRec16[0] = fTemp21 - std::floor(fTemp21);
-			double fTemp22 = OtVoice_faustpower2_f(-1.0 + 2.0 * fRec16[0]);
+			double fTemp22 = OtSynthVoice_faustpower2_f(-1.0 + 2.0 * fRec16[0]);
 			fVec7[0] = fTemp22;
 			double fTemp23 = fSlow63 * fTemp11 * (fTemp22 - fVec7[1]);
 			fVec8[IOTA0 & 4095] = fTemp23;
@@ -563,7 +563,7 @@ public:
 			double fTemp29 = static_cast<double>(iRec18[0]);
 			fRec19[0] = 0.5221894 * fRec19[3] + 4.656612875245797e-10 * fTemp29 + 2.494956002 * fRec19[1] - 2.017265875 * fRec19[2];
 			double fTemp30 = 1.0 + fTemp9;
-			double fTemp31 = fTemp9 * ((0.25 * (fSlow19 * ((iSlow21) ? ((iSlow44) ? fTemp14 - (fSlow48 * fVec6[(faust_wrap_sub(IOTA0, iSlow49)) & 4095] + fSlow50 * fVec6[(faust_wrap_sub(IOTA0, iSlow51)) & 4095]) : ((iSlow45) ? fTemp14 - fTemp15 : fTemp19)) : ((iSlow22) ? ((iSlow26) ? fSlow38 * fRec11[0] + 0.25 * fTemp19 : fSlow27 * fRec11[0]) : ((iSlow23) ? ftbl0OtVoiceSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec10[0]), 65535))] : 0.0))) + fSlow52 * ((iSlow54) ? ((iSlow77) ? fTemp23 - (fSlow81 * fVec8[(faust_wrap_sub(IOTA0, iSlow82)) & 4095] + fSlow83 * fVec8[(faust_wrap_sub(IOTA0, iSlow84)) & 4095]) : ((iSlow78) ? fTemp23 - fTemp24 : fTemp28)) : ((iSlow55) ? ((iSlow59) ? fSlow71 * fRec15[0] + 0.25 * fTemp28 : fSlow60 * fRec15[0]) : ((iSlow56) ? ftbl0OtVoiceSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec14[0]), 65535))] : 0.0))) + fSlow85 * fTemp29 + fSlow86 * (0.049922035 * fRec19[0] + 0.050612699 * fRec19[2] - (0.095993537 * fRec19[1] + 0.004408786 * fRec19[3]))) - fSlow87 * (1.0 - fTemp9 / fTemp30) * (fRec4[1] + fTemp9 * (fRec3[1] + fTemp9 * (fRec2[1] + fTemp9 * fRec1[1] / fTemp30) / fTemp30) / fTemp30)) / (1.0 + fSlow87 * (OtVoice_faustpower4_f(fTemp9) / OtVoice_faustpower4_f(fTemp30))) - fRec1[1]) / fTemp30;
+			double fTemp31 = fTemp9 * ((0.25 * (fSlow19 * ((iSlow21) ? ((iSlow44) ? fTemp14 - (fSlow48 * fVec6[(faust_wrap_sub(IOTA0, iSlow49)) & 4095] + fSlow50 * fVec6[(faust_wrap_sub(IOTA0, iSlow51)) & 4095]) : ((iSlow45) ? fTemp14 - fTemp15 : fTemp19)) : ((iSlow22) ? ((iSlow26) ? fSlow38 * fRec11[0] + 0.25 * fTemp19 : fSlow27 * fRec11[0]) : ((iSlow23) ? ftbl0OtSynthVoiceSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec10[0]), 65535))] : 0.0))) + fSlow52 * ((iSlow54) ? ((iSlow77) ? fTemp23 - (fSlow81 * fVec8[(faust_wrap_sub(IOTA0, iSlow82)) & 4095] + fSlow83 * fVec8[(faust_wrap_sub(IOTA0, iSlow84)) & 4095]) : ((iSlow78) ? fTemp23 - fTemp24 : fTemp28)) : ((iSlow55) ? ((iSlow59) ? fSlow71 * fRec15[0] + 0.25 * fTemp28 : fSlow60 * fRec15[0]) : ((iSlow56) ? ftbl0OtSynthVoiceSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec14[0]), 65535))] : 0.0))) + fSlow85 * fTemp29 + fSlow86 * (0.049922035 * fRec19[0] + 0.050612699 * fRec19[2] - (0.095993537 * fRec19[1] + 0.004408786 * fRec19[3]))) - fSlow87 * (1.0 - fTemp9 / fTemp30) * (fRec4[1] + fTemp9 * (fRec3[1] + fTemp9 * (fRec2[1] + fTemp9 * fRec1[1] / fTemp30) / fTemp30) / fTemp30)) / (1.0 + fSlow87 * (OtSynthVoice_faustpower4_f(fTemp9) / OtSynthVoice_faustpower4_f(fTemp30))) - fRec1[1]) / fTemp30;
 			fRec1[0] = fRec1[1] + 2.0 * fTemp31;
 			double fTemp32 = fTemp9 * (fRec1[1] + fTemp31 - fRec2[1]) / fTemp30;
 			fRec2[0] = fRec2[1] + 2.0 * fTemp32;
@@ -738,7 +738,7 @@ public:
 
 		bool changed = false;
 		ImGui::BeginGroup();
-		ImGui::PushID("Voice");
+		ImGui::PushID("Synth Voice");
 		ImGui::BeginGroup();
 		ImGui::PushID("Vco");
 		changed |= editVcoWaveForm1();

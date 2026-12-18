@@ -12,14 +12,14 @@
 //	Include files
 //
 
-#include "OtVoice.h"
+#include "OtSynthVoice.h"
 
 
 //
 //	OtAnalogVoice
 //
 
-class OtAnalogVoice : public OtVoice {
+class OtAnalogVoice : public OtSynthVoice {
 public:
 	// voice state
 	void noteOn(int note, int velocity);

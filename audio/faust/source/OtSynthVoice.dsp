@@ -4,8 +4,8 @@
 //	This work is licensed under the terms of the MIT license.
 //	For a copy, see <https://opensource.org/licenses/MIT>.
 
-declare name "Voice";
-declare category "Generator";
+declare name "Synth Voice";
+declare category "Instrument";
 declare license "MIT";
 
 import("stdfaust.lib");

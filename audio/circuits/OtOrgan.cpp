@@ -13,14 +13,14 @@
 
 #include "OtAudioSettings.h"
 #include "OtCircuitFactory.h"
-#include "OtOrgan.h"
+#include "OtOrganPipes.h"
 
 
 //
 //	OtOrganCircuit
 //
 
-class OtOrganCircuit : public OtFaustCircuit<OtOrgan> {
+class OtOrganCircuit : public OtFaustCircuit<OtOrganPipes> {
 public:
 	// configure pins
 	inline void configure() override {

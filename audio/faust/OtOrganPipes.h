@@ -43,24 +43,24 @@ inline int faust_wrap_mul(int a, int b) { return int((unsigned int)a * (unsigned
 
 
 //
-//  OtOrgan
+//  OtOrganPipes
 //
 
-class OtOrganSIG0 {
+class OtOrganPipesSIG0 {
 protected:
 	int iVec7[2];
 	int iRec18[2];
 	int fSampleRate;
 
 public:
-	int getNumInputsOtOrganSIG0() {
+	int getNumInputsOtOrganPipesSIG0() {
 		return 0;
 	}
-	int getNumOutputsOtOrganSIG0() {
+	int getNumOutputsOtOrganPipesSIG0() {
 		return 1;
 	}
 
-	void instanceInitOtOrganSIG0([[maybe_unused]] int sample_rate) {
+	void instanceInitOtOrganPipesSIG0([[maybe_unused]] int sample_rate) {
 		fSampleRate = sample_rate;
 		for (int l25 = 0; l25 < 2; l25 = faust_wrap_add(l25, 1)) {
 			iVec7[l25] = 0;
@@ -70,7 +70,7 @@ public:
 		}
 	}
 
-	void fillOtOrganSIG0(int count, double* table) {
+	void fillOtOrganPipesSIG0(int count, double* table) {
 		for (int i1 = 0; i1 < count; i1 = faust_wrap_add(i1, 1)) {
 			iVec7[0] = 1;
 			iRec18[0] = (faust_wrap_add(iVec7[1], iRec18[1])) % 65536;
@@ -82,15 +82,15 @@ public:
 
 };
 
-static OtOrganSIG0* newOtOrganSIG0() { return (OtOrganSIG0*)new OtOrganSIG0(); }
-static void deleteOtOrganSIG0(OtOrganSIG0* dsp) { delete dsp; }
+static OtOrganPipesSIG0* newOtOrganPipesSIG0() { return (OtOrganPipesSIG0*)new OtOrganPipesSIG0(); }
+static void deleteOtOrganPipesSIG0(OtOrganPipesSIG0* dsp) { delete dsp; }
 
-static double OtOrgan_faustpower2_f(double value_f) {
+static double OtOrganPipes_faustpower2_f(double value_f) {
 	return value_f * value_f;
 }
-static double ftbl0OtOrganSIG0[65536];
+static double ftbl0OtOrganPipesSIG0[65536];
 
-class OtOrgan : public OtFaust {
+class OtOrganPipes : public OtFaust {
 protected:
 	float fHslider0;
 	int fSampleRate;
@@ -148,7 +148,7 @@ protected:
 	double fRec31[2];
 
 public:
-	OtOrgan() {
+	OtOrganPipes() {
 		init(OtAudioSettings::sampleRate);
 	}
 
@@ -156,8 +156,8 @@ public:
 		m->declare("basics.lib/name", "Faust Basic Element Library");
 		m->declare("basics.lib/version", "1.23.10");
 		m->declare("category", "Instrument");
-		m->declare("compile_options", "-lang cpp -fpga-mem-th 4 -ct 1 -cn OtOrgan -scn OtFaust -es 1 -mcd 16 -mdd 1024 -mdy 33 -double -ftz 0");
-		m->declare("filename", "OtOrgan.dsp");
+		m->declare("compile_options", "-lang cpp -fpga-mem-th 4 -ct 1 -cn OtOrganPipes -scn OtFaust -es 1 -mcd 16 -mdd 1024 -mdy 33 -double -ftz 0");
+		m->declare("filename", "OtOrganPipes.dsp");
 		m->declare("filters.lib/_tanhalf:author", "Julius O. Smith III");
 		m->declare("filters.lib/_tanhalf:license", "MIT");
 		m->declare("filters.lib/lowpass0_highpass1:author", "Julius O. Smith III");
@@ -208,10 +208,10 @@ public:
 	}
 
 	static void classInit([[maybe_unused]] int sample_rate) {
-		OtOrganSIG0* sig0 = newOtOrganSIG0();
-		sig0->instanceInitOtOrganSIG0(sample_rate);
-		sig0->fillOtOrganSIG0(65536, ftbl0OtOrganSIG0);
-		deleteOtOrganSIG0(sig0);
+		OtOrganPipesSIG0* sig0 = newOtOrganPipesSIG0();
+		sig0->instanceInitOtOrganPipesSIG0(sample_rate);
+		sig0->fillOtOrganPipesSIG0(65536, ftbl0OtOrganPipesSIG0);
+		deleteOtOrganPipesSIG0(sig0);
 	}
 
 	inline void instanceConstants([[maybe_unused]] int sample_rate) {
@@ -397,7 +397,7 @@ public:
 			double fTemp12 = std::max<double>(2e+01, std::fabs(fTemp11));
 			double fTemp13 = ((iTemp10) ? 0.0 : fConst7 * fTemp12 + fRec5[1]);
 			fRec5[0] = fTemp13 - std::floor(fTemp13);
-			double fTemp14 = OtOrgan_faustpower2_f(-1.0 + 2.0 * fRec5[0]);
+			double fTemp14 = OtOrganPipes_faustpower2_f(-1.0 + 2.0 * fRec5[0]);
 			fVec1[0] = fTemp14;
 			double fTemp15 = fTemp9 * (fTemp14 - fVec1[1]) / fTemp12;
 			fVec2[IOTA0 & 4095] = fTemp15;
@@ -421,7 +421,7 @@ public:
 			double fTemp29 = std::max<double>(2e+01, std::fabs(fTemp28));
 			double fTemp30 = ((iTemp10) ? 0.0 : fConst7 * fTemp29 + fRec10[1]);
 			fRec10[0] = fTemp30 - std::floor(fTemp30);
-			double fTemp31 = OtOrgan_faustpower2_f(-1.0 + 2.0 * fRec10[0]);
+			double fTemp31 = OtOrganPipes_faustpower2_f(-1.0 + 2.0 * fRec10[0]);
 			fVec3[0] = fTemp31;
 			double fTemp32 = fTemp9 * (fTemp31 - fVec3[1]) / fTemp29;
 			fVec4[IOTA0 & 4095] = fTemp32;
@@ -445,7 +445,7 @@ public:
 			double fTemp46 = std::max<double>(2e+01, std::fabs(fTemp45));
 			double fTemp47 = ((iTemp10) ? 0.0 : fConst7 * fTemp46 + fRec15[1]);
 			fRec15[0] = fTemp47 - std::floor(fTemp47);
-			double fTemp48 = OtOrgan_faustpower2_f(-1.0 + 2.0 * fRec15[0]);
+			double fTemp48 = OtOrganPipes_faustpower2_f(-1.0 + 2.0 * fRec15[0]);
 			fVec5[0] = fTemp48;
 			double fTemp49 = fTemp9 * (fTemp48 - fVec5[1]) / fTemp46;
 			fVec6[IOTA0 & 4095] = fTemp49;
@@ -499,7 +499,7 @@ public:
 			double fTemp81 = 3.0 * fTemp74;
 			double fTemp82 = ((iTemp10) ? 0.0 : fConst7 * std::min<double>(fTemp81, fConst3) + fRec31[1]);
 			fRec31[0] = fTemp82 - std::floor(fTemp82);
-			output0[i0] = static_cast<float>(0.2 * (fSlow0 * (fTemp7 + fRec4[1] + fTemp21 + fRec1[1]) + fSlow1 * (fTemp26 + fRec9[1] + fTemp38 + fRec7[1]) + fSlow2 * (fTemp43 + fRec14[1] + fTemp55 + fRec12[1]) + fSlow3 * (fTemp59 + ftbl0OtOrganSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec19[0]), 65535))] + 0.25 * ftbl0OtOrganSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec20[0]), 65535))] * static_cast<double>(fTemp61 < fConst3) + 0.08 * ftbl0OtOrganSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec21[0]), 65535))] * static_cast<double>(fTemp63 < fConst3) + fRec17[1]) + fSlow4 * (fTemp68 + ftbl0OtOrganSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec24[0]), 65535))] + 0.25 * ftbl0OtOrganSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec25[0]), 65535))] * static_cast<double>(fTemp70 < fConst3) + 0.08 * ftbl0OtOrganSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec26[0]), 65535))] * static_cast<double>(fTemp72 < fConst3) + fRec23[1]) + fSlow5 * (fTemp77 + ftbl0OtOrganSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec29[0]), 65535))] + 0.25 * ftbl0OtOrganSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec30[0]), 65535))] * static_cast<double>(fTemp79 < fConst3) + 0.08 * ftbl0OtOrganSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec31[0]), 65535))] * static_cast<double>(fTemp81 < fConst3) + fRec28[1])));
+			output0[i0] = static_cast<float>(0.2 * (fSlow0 * (fTemp7 + fRec4[1] + fTemp21 + fRec1[1]) + fSlow1 * (fTemp26 + fRec9[1] + fTemp38 + fRec7[1]) + fSlow2 * (fTemp43 + fRec14[1] + fTemp55 + fRec12[1]) + fSlow3 * (fTemp59 + ftbl0OtOrganPipesSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec19[0]), 65535))] + 0.25 * ftbl0OtOrganPipesSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec20[0]), 65535))] * static_cast<double>(fTemp61 < fConst3) + 0.08 * ftbl0OtOrganPipesSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec21[0]), 65535))] * static_cast<double>(fTemp63 < fConst3) + fRec17[1]) + fSlow4 * (fTemp68 + ftbl0OtOrganPipesSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec24[0]), 65535))] + 0.25 * ftbl0OtOrganPipesSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec25[0]), 65535))] * static_cast<double>(fTemp70 < fConst3) + 0.08 * ftbl0OtOrganPipesSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec26[0]), 65535))] * static_cast<double>(fTemp72 < fConst3) + fRec23[1]) + fSlow5 * (fTemp77 + ftbl0OtOrganPipesSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec29[0]), 65535))] + 0.25 * ftbl0OtOrganPipesSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec30[0]), 65535))] * static_cast<double>(fTemp79 < fConst3) + 0.08 * ftbl0OtOrganPipesSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec31[0]), 65535))] * static_cast<double>(fTemp81 < fConst3) + fRec28[1])));
 			iVec0[1] = iVec0[0];
 			iRec2[1] = iRec2[0];
 			fRec0[1] = fRec0[0];

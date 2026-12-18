@@ -90,10 +90,13 @@ static double ftbl0OtChurchOrganSIG0[65536];
 class OtChurchOrgan : public OtFaust {
 protected:
 	float fHslider0;
+	float fHslider1;
 	int iVec1[2];
 	int fSampleRate;
 	double fConst0;
 	double fConst1;
+	float fHslider2;
+	float fHslider3;
 	double fRec1[2];
 	double fConst2;
 	double fRec2[2];
@@ -101,7 +104,7 @@ protected:
 	double fRec3[2];
 	double fConst4;
 	double fRec4[2];
-	float fHslider1;
+	float fHslider4;
 	double fConst5;
 	double fRec5[2];
 	double fConst6;
@@ -110,17 +113,26 @@ protected:
 	double fRec7[2];
 	double fConst8;
 	double fRec8[2];
-	float fHslider2;
+	float fHslider5;
 	double fConst9;
 	double fRec9[2];
-	float fHslider3;
+	float fHslider6;
 	double fConst10;
 	double fRec10[2];
-	float fHslider4;
+	float fHslider7;
 	double fConst11;
 	double fRec11[2];
 	double fConst12;
 	double fRec12[2];
+	float fButton0;
+	int iVec2[2];
+	int iRec13[2];
+	float fVslider0;
+	float fVslider1;
+	double fVec3[2];
+	float fVslider2;
+	float fVslider3;
+	double fRec14[2];
 
 public:
 	OtChurchOrgan() {
@@ -132,6 +144,13 @@ public:
 		m->declare("basics.lib/version", "1.23.10");
 		m->declare("category", "Instrument");
 		m->declare("compile_options", "-lang cpp -fpga-mem-th 4 -ct 1 -cn OtChurchOrgan -scn OtFaust -es 1 -mcd 16 -mdd 1024 -mdy 33 -double -ftz 0");
+		m->declare("envelopes.lib/adsre:author", "Julius O. Smith III");
+		m->declare("envelopes.lib/adsre:licence", "LicenseRef-STK-4.3");
+		m->declare("envelopes.lib/author", "GRAME");
+		m->declare("envelopes.lib/copyright", "GRAME");
+		m->declare("envelopes.lib/license", "LicenseRef-LGPL-2.1-or-later-with-Faust-exception");
+		m->declare("envelopes.lib/name", "Faust Envelope Library");
+		m->declare("envelopes.lib/version", "1.3.5");
 		m->declare("filename", "OtChurchOrgan.dsp");
 		m->declare("license", "MIT");
 		m->declare("maths.lib/author", "GRAME");
@@ -144,10 +163,12 @@ public:
 		m->declare("oscillators.lib/version", "1.9.6");
 		m->declare("platform.lib/name", "Generic Platform Library");
 		m->declare("platform.lib/version", "1.3.2");
+		m->declare("signals.lib/name", "Faust Routing Library");
+		m->declare("signals.lib/version", "1.8.3");
 	}
 
 	inline int getNumInputs() {
-		return 1;
+		return 0;
 	}
 	inline int getNumOutputs() {
 		return 1;
@@ -180,9 +201,17 @@ public:
 	inline void instanceResetUserInterface() {
 		fHslider0 = static_cast<float>(1.0);
 		fHslider1 = static_cast<float>(1.0);
-		fHslider2 = static_cast<float>(1.0);
-		fHslider3 = static_cast<float>(1.0);
+		fHslider2 = static_cast<float>(4.4e+02);
+		fHslider3 = static_cast<float>(0.0);
 		fHslider4 = static_cast<float>(1.0);
+		fHslider5 = static_cast<float>(1.0);
+		fHslider6 = static_cast<float>(1.0);
+		fHslider7 = static_cast<float>(1.0);
+		fButton0 = static_cast<float>(0.0);
+		fVslider0 = static_cast<float>(0.01);
+		fVslider1 = static_cast<float>(0.8);
+		fVslider2 = static_cast<float>(0.03);
+		fVslider3 = static_cast<float>(0.05);
 	}
 
 	inline void instanceClear() {
@@ -225,6 +254,18 @@ public:
 		for (int l14 = 0; l14 < 2; l14 = faust_wrap_add(l14, 1)) {
 			fRec12[l14] = 0.0;
 		}
+		for (int l15 = 0; l15 < 2; l15 = faust_wrap_add(l15, 1)) {
+			iVec2[l15] = 0;
+		}
+		for (int l16 = 0; l16 < 2; l16 = faust_wrap_add(l16, 1)) {
+			iRec13[l16] = 0;
+		}
+		for (int l17 = 0; l17 < 2; l17 = faust_wrap_add(l17, 1)) {
+			fVec3[l17] = 0.0;
+		}
+		for (int l18 = 0; l18 < 2; l18 = faust_wrap_add(l18, 1)) {
+			fRec14[l18] = 0.0;
+		}
 	}
 
 	inline void init([[maybe_unused]] int sample_rate) {
@@ -243,42 +284,70 @@ public:
 	}
 
 	inline void compute(int count, [[maybe_unused]] float** inputs, float** outputs) {
-		float* input0 = inputs[0];
 		float* output0 = outputs[0];
-		double fSlow0 = static_cast<double>(fHslider0);
+		double fSlow0 = 0.2 * static_cast<double>(fHslider0);
 		double fSlow1 = static_cast<double>(fHslider1);
-		double fSlow2 = static_cast<double>(fHslider2);
-		double fSlow3 = 0.5 * static_cast<double>(fHslider3);
-		double fSlow4 = static_cast<double>(fHslider4);
+		double fSlow2 = static_cast<double>(fHslider2) * std::pow(2.0, 0.0008333333333333334 * static_cast<double>(fHslider3));
+		double fSlow3 = fConst1 * fSlow2;
+		double fSlow4 = fConst2 * fSlow2;
+		double fSlow5 = fConst3 * fSlow2;
+		double fSlow6 = fConst4 * fSlow2;
+		double fSlow7 = static_cast<double>(fHslider4);
+		double fSlow8 = fConst5 * fSlow2;
+		double fSlow9 = fConst6 * fSlow2;
+		double fSlow10 = fConst7 * fSlow2;
+		double fSlow11 = fConst8 * fSlow2;
+		double fSlow12 = static_cast<double>(fHslider5);
+		double fSlow13 = fConst9 * fSlow2;
+		double fSlow14 = 0.5 * static_cast<double>(fHslider6);
+		double fSlow15 = fConst10 * fSlow2;
+		double fSlow16 = static_cast<double>(fHslider7);
+		double fSlow17 = fConst11 * fSlow2;
+		double fSlow18 = fConst12 * fSlow2;
+		int iSlow19 = static_cast<double>(fButton0) > 0.0;
+		double fSlow20 = static_cast<double>(fVslider0);
+		int iSlow21 = static_cast<int>(fConst0 * fSlow20);
+		double fSlow22 = static_cast<double>(iSlow19);
+		double fSlow23 = static_cast<double>(fVslider1) * fSlow22;
+		double fSlow24 = static_cast<double>(fVslider2);
+		double fSlow25 = static_cast<double>(fVslider3);
 		for (int i0 = 0; i0 < count; i0 = faust_wrap_add(i0, 1)) {
 			iVec1[0] = 1;
 			int iTemp0 = faust_wrap_sub(1, iVec1[1]);
-			double fTemp1 = static_cast<double>(input0[i0]);
-			double fTemp2 = ((iTemp0) ? 0.0 : fConst1 * fTemp1 + fRec1[1]);
-			fRec1[0] = fTemp2 - std::floor(fTemp2);
-			double fTemp3 = ((iTemp0) ? 0.0 : fConst2 * fTemp1 + fRec2[1]);
-			fRec2[0] = fTemp3 - std::floor(fTemp3);
-			double fTemp4 = ((iTemp0) ? 0.0 : fConst3 * fTemp1 + fRec3[1]);
-			fRec3[0] = fTemp4 - std::floor(fTemp4);
-			double fTemp5 = ((iTemp0) ? 0.0 : fConst4 * fTemp1 + fRec4[1]);
-			fRec4[0] = fTemp5 - std::floor(fTemp5);
-			double fTemp6 = ((iTemp0) ? 0.0 : fConst5 * fTemp1 + fRec5[1]);
-			fRec5[0] = fTemp6 - std::floor(fTemp6);
-			double fTemp7 = ((iTemp0) ? 0.0 : fConst6 * fTemp1 + fRec6[1]);
-			fRec6[0] = fTemp7 - std::floor(fTemp7);
-			double fTemp8 = ((iTemp0) ? 0.0 : fConst7 * fTemp1 + fRec7[1]);
-			fRec7[0] = fTemp8 - std::floor(fTemp8);
-			double fTemp9 = ((iTemp0) ? 0.0 : fConst8 * fTemp1 + fRec8[1]);
-			fRec8[0] = fTemp9 - std::floor(fTemp9);
-			double fTemp10 = ((iTemp0) ? 0.0 : fConst9 * fTemp1 + fRec9[1]);
-			fRec9[0] = fTemp10 - std::floor(fTemp10);
-			double fTemp11 = ((iTemp0) ? 0.0 : fConst10 * fTemp1 + fRec10[1]);
-			fRec10[0] = fTemp11 - std::floor(fTemp11);
-			double fTemp12 = ((iTemp0) ? 0.0 : fConst11 * fTemp1 + fRec11[1]);
-			fRec11[0] = fTemp12 - std::floor(fTemp12);
-			double fTemp13 = ((iTemp0) ? 0.0 : fConst12 * fTemp1 + fRec12[1]);
-			fRec12[0] = fTemp13 - std::floor(fTemp13);
-			output0[i0] = static_cast<float>(0.2 * (fSlow0 * (ftbl0OtChurchOrganSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec1[0]), 65535))] + 0.8 * ftbl0OtChurchOrganSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec2[0]), 65535))] + 0.6 * ftbl0OtChurchOrganSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec3[0]), 65535))] + 0.4 * ftbl0OtChurchOrganSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec4[0]), 65535))]) + fSlow1 * (0.3 * ftbl0OtChurchOrganSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec5[0]), 65535))] + 0.9 * ftbl0OtChurchOrganSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec6[0]), 65535))] + 0.6 * ftbl0OtChurchOrganSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec7[0]), 65535))] + 0.1 * ftbl0OtChurchOrganSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec8[0]), 65535))]) + fSlow2 * ftbl0OtChurchOrganSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec9[0]), 65535))] + fSlow3 * ftbl0OtChurchOrganSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec10[0]), 65535))] + fSlow4 * (0.7 * ftbl0OtChurchOrganSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec11[0]), 65535))] + 0.2 * ftbl0OtChurchOrganSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec12[0]), 65535))])));
+			double fTemp1 = ((iTemp0) ? 0.0 : fSlow3 + fRec1[1]);
+			fRec1[0] = fTemp1 - std::floor(fTemp1);
+			double fTemp2 = ((iTemp0) ? 0.0 : fSlow4 + fRec2[1]);
+			fRec2[0] = fTemp2 - std::floor(fTemp2);
+			double fTemp3 = ((iTemp0) ? 0.0 : fSlow5 + fRec3[1]);
+			fRec3[0] = fTemp3 - std::floor(fTemp3);
+			double fTemp4 = ((iTemp0) ? 0.0 : fSlow6 + fRec4[1]);
+			fRec4[0] = fTemp4 - std::floor(fTemp4);
+			double fTemp5 = ((iTemp0) ? 0.0 : fSlow8 + fRec5[1]);
+			fRec5[0] = fTemp5 - std::floor(fTemp5);
+			double fTemp6 = ((iTemp0) ? 0.0 : fSlow9 + fRec6[1]);
+			fRec6[0] = fTemp6 - std::floor(fTemp6);
+			double fTemp7 = ((iTemp0) ? 0.0 : fSlow10 + fRec7[1]);
+			fRec7[0] = fTemp7 - std::floor(fTemp7);
+			double fTemp8 = ((iTemp0) ? 0.0 : fSlow11 + fRec8[1]);
+			fRec8[0] = fTemp8 - std::floor(fTemp8);
+			double fTemp9 = ((iTemp0) ? 0.0 : fSlow13 + fRec9[1]);
+			fRec9[0] = fTemp9 - std::floor(fTemp9);
+			double fTemp10 = ((iTemp0) ? 0.0 : fSlow15 + fRec10[1]);
+			fRec10[0] = fTemp10 - std::floor(fTemp10);
+			double fTemp11 = ((iTemp0) ? 0.0 : fSlow17 + fRec11[1]);
+			fRec11[0] = fTemp11 - std::floor(fTemp11);
+			double fTemp12 = ((iTemp0) ? 0.0 : fSlow18 + fRec12[1]);
+			fRec12[0] = fTemp12 - std::floor(fTemp12);
+			iVec2[0] = iSlow19;
+			iRec13[0] = faust_wrap_mul(iSlow19, faust_wrap_add(1, iRec13[1]));
+			int iTemp13 = faust_wrap_sub(iSlow19, iVec2[1]);
+			int iTemp14 = (iRec13[0] < iSlow21) | (faust_wrap_mul(iTemp13, iTemp13 > 0));
+			double fTemp15 = ((iSlow19) ? ((iTemp14) ? fSlow22 : fSlow23) : 0.0);
+			fVec3[0] = fTemp15;
+			double fTemp16 = 0.1447178002894356 * ((iSlow19) ? ((iTemp14) ? fSlow20 : fSlow25) : fSlow24);
+			int iTemp17 = std::fabs(fTemp16) < 2.220446049250313e-16;
+			fRec14[0] = ((iTemp17) ? 0.0 : std::exp(-(fConst9 / ((iTemp17) ? 1.0 : fTemp16)))) * (fRec14[1] + std::min<double>(1.7976931348623157e+308, fVec3[1] - fTemp15));
+			output0[i0] = static_cast<float>(fSlow0 * (fSlow1 * (ftbl0OtChurchOrganSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec1[0]), 65535))] + 0.8 * ftbl0OtChurchOrganSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec2[0]), 65535))] + 0.6 * ftbl0OtChurchOrganSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec3[0]), 65535))] + 0.4 * ftbl0OtChurchOrganSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec4[0]), 65535))]) + fSlow7 * (0.3 * ftbl0OtChurchOrganSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec5[0]), 65535))] + 0.9 * ftbl0OtChurchOrganSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec6[0]), 65535))] + 0.6 * ftbl0OtChurchOrganSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec7[0]), 65535))] + 0.1 * ftbl0OtChurchOrganSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec8[0]), 65535))]) + fSlow12 * ftbl0OtChurchOrganSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec9[0]), 65535))] + fSlow14 * ftbl0OtChurchOrganSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec10[0]), 65535))] + fSlow16 * (0.7 * ftbl0OtChurchOrganSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec11[0]), 65535))] + 0.2 * ftbl0OtChurchOrganSIG0[std::max<int>(0, std::min<int>(static_cast<int>(65536.0 * fRec12[0]), 65535))])) * (fTemp15 + fRec14[0]));
 			iVec1[1] = iVec1[0];
 			fRec1[1] = fRec1[0];
 			fRec2[1] = fRec2[0];
@@ -292,6 +361,10 @@ public:
 			fRec10[1] = fRec10[0];
 			fRec11[1] = fRec11[0];
 			fRec12[1] = fRec12[0];
+			iVec2[1] = iVec2[0];
+			iRec13[1] = iRec13[0];
+			fVec3[1] = fVec3[0];
+			fRec14[1] = fRec14[0];
 		}
 	}
 
@@ -299,22 +372,48 @@ public:
 		auto knobWidth = OtAudioUi::knobWidth();
 		auto knobHeight = OtAudioUi::knobHeight();
 		auto spacing = ImGui::GetStyle().ItemSpacing;
+		auto frame = ImGui::GetFrameHeightWithSpacing();
 		float width1 = 0.0f;
 		float height1 = 0.0f;
-		width1 += knobWidth;
-		height1 = std::max(height1, knobHeight);
-		width1 += spacing.x;
-		width1 += knobWidth;
-		height1 = std::max(height1, knobHeight);
-		width1 += spacing.x;
-		width1 += knobWidth;
-		height1 = std::max(height1, knobHeight);
-		width1 += spacing.x;
-		width1 += knobWidth;
-		height1 = std::max(height1, knobHeight);
-		width1 += spacing.x;
-		width1 += knobWidth;
-		height1 = std::max(height1, knobHeight);
+		float width2 = 0.0f;
+		float height2 = 0.0f;
+		width2 = std::max(width2, OtUi::size(5.0f));
+		height2 += OtUi::size(1.0f);
+		width2 = std::max(width2, OtUi::size(5.0f));
+		height2 += OtUi::size(1.0f);
+		width2 = std::max(width2, OtUi::size(5.0f));
+		height2 += OtUi::size(1.0f);
+		width2 = std::max(width2, OtUi::size(5.0f));
+		height2 += OtUi::size(1.0f);
+		width2 = std::max(width2, OtUi::size(5.0f));
+		height2 += OtUi::size(1.0f);
+		width2 = std::max(width2, OtUi::size(5.0f));
+		height2 += OtUi::size(1.0f);
+		width2 = std::max(width2, OtUi::size(5.0f));
+		height2 += OtUi::size(1.0f);
+		width1 = std::max(width1, width2);
+		height1 += height2;
+		float width3 = 0.0f;
+		float height3 = 0.0f;
+		width3 += ImGui::CalcTextSize("Gate").x + ImGui::GetStyle().FramePadding.x * 2.0f;
+		height3 = std::max(height3, frame);
+		width3 += spacing.x;
+		width3 += knobWidth;
+		height3 = std::max(height3, knobHeight);
+		width3 += spacing.x;
+		width3 += knobWidth;
+		height3 = std::max(height3, knobHeight);
+		width3 += spacing.x;
+		width3 += knobWidth;
+		height3 = std::max(height3, knobHeight);
+		width3 += spacing.x;
+		width3 += knobWidth;
+		height3 = std::max(height3, knobHeight);
+		width3 += spacing.x;
+		width3 += knobWidth;
+		height3 = std::max(height3, knobHeight);
+		width1 = std::max(width1, width3);
+		height1 += height3;
 		width = width1;
 		height = height1;
 		initialized = true;
@@ -328,15 +427,32 @@ public:
 		bool changed = false;
 		ImGui::BeginGroup();
 		ImGui::PushID("Church Organ");
-		changed |= editRoot();
+		ImGui::BeginGroup();
+		ImGui::PushID("Organ");
+		changed |= editOrganFrequency();
+		changed |= editOrganTuning();
+		changed |= editOrganFundamental();
+		changed |= editOrganLowerOctave();
+		changed |= editOrganThirdPartial();
+		changed |= editOrganFifthPartial();
+		changed |= editOrganEighthPartial();
+		ImGui::PopID();
+		ImGui::EndGroup();
+		ImGui::BeginGroup();
+		ImGui::PushID("Vca");
+		changed |= editVcaGate();
 		ImGui::SameLine();
-		changed |= editSub();
+		changed |= editVcaAttack();
 		ImGui::SameLine();
-		changed |= editThird();
+		changed |= editVcaDecay();
 		ImGui::SameLine();
-		changed |= editFifth();
+		changed |= editVcaSustain();
 		ImGui::SameLine();
-		changed |= editEighth();
+		changed |= editVcaRelease();
+		ImGui::SameLine();
+		changed |= editVcaVolume();
+		ImGui::PopID();
+		ImGui::EndGroup();
 		ImGui::PopID();
 		ImGui::EndGroup();
 		return changed;
@@ -359,56 +475,112 @@ public:
 	}
 
 	struct Parameters {
-		float root = 1.0f;
-		float sub = 1.0f;
-		float third = 1.0f;
-		float fifth = 1.0f;
-		float eighth = 1.0f;
+		float organFrequency = 440.0f;
+		float organTuning = 0.0f;
+		float organFundamental = 1.0f;
+		float organLowerOctave = 1.0f;
+		float organThirdPartial = 1.0f;
+		float organFifthPartial = 1.0f;
+		float organEighthPartial = 1.0f;
+		float vcaGate = 0.0f;
+		float vcaAttack = 0.01f;
+		float vcaDecay = 0.05f;
+		float vcaSustain = 0.8f;
+		float vcaRelease = 0.03f;
+		float vcaVolume = 1.0f;
 	};
 
 	inline void setParameters([[maybe_unused]] const Parameters& parameters) {
-		fHslider2 = parameters.root;
-		fHslider3 = parameters.sub;
-		fHslider4 = parameters.third;
-		fHslider1 = parameters.fifth;
-		fHslider0 = parameters.eighth;
+		fHslider2 = parameters.organFrequency;
+		fHslider3 = parameters.organTuning;
+		fHslider5 = parameters.organFundamental;
+		fHslider6 = parameters.organLowerOctave;
+		fHslider7 = parameters.organThirdPartial;
+		fHslider4 = parameters.organFifthPartial;
+		fHslider1 = parameters.organEighthPartial;
+		fButton0 = parameters.vcaGate;
+		fVslider0 = parameters.vcaAttack;
+		fVslider3 = parameters.vcaDecay;
+		fVslider1 = parameters.vcaSustain;
+		fVslider2 = parameters.vcaRelease;
+		fHslider0 = parameters.vcaVolume;
 	}
 
 	inline Parameters getParameters() {
 		Parameters parameters;
-		parameters.root = fHslider2;
-		parameters.sub = fHslider3;
-		parameters.third = fHslider4;
-		parameters.fifth = fHslider1;
-		parameters.eighth = fHslider0;
+		parameters.organFrequency = fHslider2;
+		parameters.organTuning = fHslider3;
+		parameters.organFundamental = fHslider5;
+		parameters.organLowerOctave = fHslider6;
+		parameters.organThirdPartial = fHslider7;
+		parameters.organFifthPartial = fHslider4;
+		parameters.organEighthPartial = fHslider1;
+		parameters.vcaGate = fButton0;
+		parameters.vcaAttack = fVslider0;
+		parameters.vcaDecay = fVslider3;
+		parameters.vcaSustain = fVslider1;
+		parameters.vcaRelease = fVslider2;
+		parameters.vcaVolume = fHslider0;
 		return parameters;
 	}
 
 	inline void iterateParameters([[maybe_unused]] std::function<void(const char*, float*, float)> callback) override {
-		callback("root", &fHslider2, 1.0f);
-		callback("sub", &fHslider3, 1.0f);
-		callback("third", &fHslider4, 1.0f);
-		callback("fifth", &fHslider1, 1.0f);
-		callback("eighth", &fHslider0, 1.0f);
+		callback("organFrequency", &fHslider2, 440.0f);
+		callback("organTuning", &fHslider3, 0.0f);
+		callback("organFundamental", &fHslider5, 1.0f);
+		callback("organLowerOctave", &fHslider6, 1.0f);
+		callback("organThirdPartial", &fHslider7, 1.0f);
+		callback("organFifthPartial", &fHslider4, 1.0f);
+		callback("organEighthPartial", &fHslider1, 1.0f);
+		callback("vcaGate", &fButton0, 0.0f);
+		callback("vcaAttack", &fVslider0, 0.01f);
+		callback("vcaDecay", &fVslider3, 0.05f);
+		callback("vcaSustain", &fVslider1, 0.8f);
+		callback("vcaRelease", &fVslider2, 0.03f);
+		callback("vcaVolume", &fHslider0, 1.0f);
 	}
 
-	inline bool editRoot() { return OtAudioUi::knob("Root", &fHslider2, 0.0f, 1.0f, "%.2f", false); }
-	inline bool editSub() { return OtAudioUi::knob("Sub", &fHslider3, 0.0f, 1.0f, "%.2f", false); }
-	inline bool editThird() { return OtAudioUi::knob("Third", &fHslider4, 0.0f, 1.0f, "%.2f", false); }
-	inline bool editFifth() { return OtAudioUi::knob("Fifth", &fHslider1, 0.0f, 1.0f, "%.2f", false); }
-	inline bool editEighth() { return OtAudioUi::knob("Eighth", &fHslider0, 0.0f, 1.0f, "%.2f", false); }
+	inline bool editOrganFrequency() { ImGui::SetNextItemWidth(OtUi::size(5.0f)); return ImGui::SliderFloat("Frequency", &fHslider2, 60.0f, 10000.0f, "%.0f"); }
+	inline bool editOrganTuning() { ImGui::SetNextItemWidth(OtUi::size(5.0f)); return ImGui::SliderFloat("Tuning", &fHslider3, -4800.0f, 4800.0f, "%.2f"); }
+	inline bool editOrganFundamental() { ImGui::SetNextItemWidth(OtUi::size(5.0f)); return ImGui::SliderFloat("Fundamental", &fHslider5, 0.0f, 1.0f, "%.2f"); }
+	inline bool editOrganLowerOctave() { ImGui::SetNextItemWidth(OtUi::size(5.0f)); return ImGui::SliderFloat("Lower Octave", &fHslider6, 0.0f, 1.0f, "%.2f"); }
+	inline bool editOrganThirdPartial() { ImGui::SetNextItemWidth(OtUi::size(5.0f)); return ImGui::SliderFloat("Third Partial", &fHslider7, 0.0f, 1.0f, "%.2f"); }
+	inline bool editOrganFifthPartial() { ImGui::SetNextItemWidth(OtUi::size(5.0f)); return ImGui::SliderFloat("Fifth Partial", &fHslider4, 0.0f, 1.0f, "%.2f"); }
+	inline bool editOrganEighthPartial() { ImGui::SetNextItemWidth(OtUi::size(5.0f)); return ImGui::SliderFloat("Eighth Partial", &fHslider1, 0.0f, 1.0f, "%.2f"); }
+	inline bool editVcaGate() { ImGui::Button("Gate"); return ImGui::IsItemActive() ? 1.0f : 0.0f; }
+	inline bool editVcaAttack() { return OtAudioUi::knob("Attack", &fVslider0, 0.0f, 10.0f, "%.3fs", true); }
+	inline bool editVcaDecay() { return OtAudioUi::knob("Decay", &fVslider3, 0.0f, 10.0f, "%.3fs", true); }
+	inline bool editVcaSustain() { return OtAudioUi::knob("Sustain", &fVslider1, 0.0f, 1.0f, "%.2f", false); }
+	inline bool editVcaRelease() { return OtAudioUi::knob("Release", &fVslider2, 0.0f, 10.0f, "%.3fs", true); }
+	inline bool editVcaVolume() { return OtAudioUi::knob("Volume", &fHslider0, 0.0f, 2.0f, "%.2f", false); }
 
-	inline void setRoot(float value) { fHslider2 = value; }
-	inline void setSub(float value) { fHslider3 = value; }
-	inline void setThird(float value) { fHslider4 = value; }
-	inline void setFifth(float value) { fHslider1 = value; }
-	inline void setEighth(float value) { fHslider0 = value; }
+	inline void setOrganFrequency(float value) { fHslider2 = value; }
+	inline void setOrganTuning(float value) { fHslider3 = value; }
+	inline void setOrganFundamental(float value) { fHslider5 = value; }
+	inline void setOrganLowerOctave(float value) { fHslider6 = value; }
+	inline void setOrganThirdPartial(float value) { fHslider7 = value; }
+	inline void setOrganFifthPartial(float value) { fHslider4 = value; }
+	inline void setOrganEighthPartial(float value) { fHslider1 = value; }
+	inline void setVcaGate(float value) { fButton0 = value; }
+	inline void setVcaAttack(float value) { fVslider0 = value; }
+	inline void setVcaDecay(float value) { fVslider3 = value; }
+	inline void setVcaSustain(float value) { fVslider1 = value; }
+	inline void setVcaRelease(float value) { fVslider2 = value; }
+	inline void setVcaVolume(float value) { fHslider0 = value; }
 
-	inline float getRoot() { return fHslider2; }
-	inline float getSub() { return fHslider3; }
-	inline float getThird() { return fHslider4; }
-	inline float getFifth() { return fHslider1; }
-	inline float getEighth() { return fHslider0; }
+	inline float getOrganFrequency() { return fHslider2; }
+	inline float getOrganTuning() { return fHslider3; }
+	inline float getOrganFundamental() { return fHslider5; }
+	inline float getOrganLowerOctave() { return fHslider6; }
+	inline float getOrganThirdPartial() { return fHslider7; }
+	inline float getOrganFifthPartial() { return fHslider4; }
+	inline float getOrganEighthPartial() { return fHslider1; }
+	inline float getVcaGate() { return fButton0; }
+	inline float getVcaAttack() { return fVslider0; }
+	inline float getVcaDecay() { return fVslider3; }
+	inline float getVcaSustain() { return fVslider1; }
+	inline float getVcaRelease() { return fVslider2; }
+	inline float getVcaVolume() { return fHslider0; }
 
 private:
 	bool initialized = false;

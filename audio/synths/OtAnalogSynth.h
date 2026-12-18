@@ -25,7 +25,7 @@
 //	OtAnalogSynth
 //
 
-class OtAnalogSynth : public OtVoice {
+class OtAnalogSynth : public OtAnalogVoice {
 public:
 	// constructor
 	OtAnalogSynth();

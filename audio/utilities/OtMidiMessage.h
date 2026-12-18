@@ -38,10 +38,12 @@ public:
 		(*this)[0] = static_cast<uint8_t>(command);
 		(*this)[1] = static_cast<uint8_t>(p1);
 		(*this)[2] = static_cast<uint8_t>(p2);
+		updateZeroVelocityNoteOn();
 	}
 
 	OtMidiMessageClass(const OtMidiMessage& message) : vector<uint8_t>() {
 		(*this) = message;
+		updateZeroVelocityNoteOn();
 	}
 
 	OtMidiMessageClass(const std::vector<uint8_t>& message) : vector<uint8_t>() {
@@ -55,6 +57,7 @@ public:
 	// assignment operator
 	inline OtMidiMessageClass& operator=(const OtMidiMessageClass& message) {
 		std::vector<uint8_t>::operator=(static_cast<const std::vector<uint8_t> &>(message));
+		updateZeroVelocityNoteOn();
 		return *this;
 	}
 
@@ -65,6 +68,8 @@ public:
 		for (size_t i = 0; i < size(); i++) {
 			(*this)[i] = message[i];
 		}
+
+		updateZeroVelocityNoteOn();
 	}
 
 	void setMessage(uint8_t* message, size_t size) {
@@ -73,6 +78,8 @@ public:
 		for (size_t i = 0; i < size; i++) {
 			(*this)[i] = *message++;
 		}
+
+		updateZeroVelocityNoteOn();
 	}
 
 	// note-message convenience functions
@@ -141,6 +148,16 @@ public:
 		(*this)[0] = static_cast<uint8_t>(0xE0 | (0x0F & channel));
 		(*this)[1] = static_cast<uint8_t>(0x7F & lsb);
 		(*this)[2] = static_cast<uint8_t>(0xF & msb);
+	}
+
+private:
+	// local helper to turn noteOn messages with zero velocity into noteOff messages
+	inline void updateZeroVelocityNoteOn() {
+		if (size() == 3) {
+			if (isNoteOn() && getVelocity() == 0) {
+				(*this)[0] = 0x80 | ((*this)[0] & 0x0F);
+			}
+		}
 	}
 };
 

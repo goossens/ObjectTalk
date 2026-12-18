@@ -250,6 +250,7 @@ class UI:
 			address = address[address.find("/"):]
 			address = address.replace("/", "")
 
+		address = address.replace("_", "")
 		address = address.replace("0x00", "")
 		return address
 

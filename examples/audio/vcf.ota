@@ -3,8 +3,8 @@
 		{
 			"id": 1315334498,
 			"inputs": [],
-			"midiFile": "",
-			"midiSource": 0,
+			"midiFile": "assets/freude.mid",
+			"midiSource": 1,
 			"on": true,
 			"outputs": [
 				{
@@ -23,10 +23,11 @@
 					"type": "control"
 				}
 			],
+			"portName": "",
 			"title": "MIDI Input",
 			"type": "MIDI Input",
-			"x": 45.0,
-			"y": 297.0
+			"x": 15.0,
+			"y": 283.0
 		},
 		{
 			"frequency": 440.0,
@@ -51,8 +52,8 @@
 			"title": "VCO",
 			"type": "VCO",
 			"waveForm": 3.0,
-			"x": 422.0,
-			"y": 50.0
+			"x": 377.0,
+			"y": 33.0
 		},
 		{
 			"attack": 0.3330000042915344,
@@ -77,8 +78,8 @@
 			"sustain": 0.5299999713897705,
 			"title": "Envelope",
 			"type": "Envelope",
-			"x": 419.0,
-			"y": 199.0
+			"x": 374.0,
+			"y": 182.0
 		},
 		{
 			"frequency": 2.0,
@@ -95,8 +96,8 @@
 			"title": "LFO",
 			"type": "LFO",
 			"waveForm": 2.0,
-			"x": 734.0,
-			"y": 553.0
+			"x": 689.0,
+			"y": 536.0
 		},
 		{
 			"id": 3569591617,
@@ -107,7 +108,7 @@
 					"type": "mono"
 				},
 				{
-					"attenuation": 1.0,
+					"attenuation": 0.36000001430511475,
 					"id": 2718563792,
 					"name": "CV",
 					"type": "control"
@@ -124,8 +125,8 @@
 			],
 			"title": "VCA",
 			"type": "VCA",
-			"x": 734.0,
-			"y": 50.0
+			"x": 689.0,
+			"y": 33.0
 		},
 		{
 			"attack": 0.06700000166893005,
@@ -150,8 +151,8 @@
 			"sustain": 0.800000011920929,
 			"title": "Envelope",
 			"type": "Envelope",
-			"x": 423.0,
-			"y": 504.0
+			"x": 378.0,
+			"y": 487.0
 		},
 		{
 			"freq": 3081.0,
@@ -163,13 +164,13 @@
 					"type": "mono"
 				},
 				{
-					"attenuation": 1.0,
+					"attenuation": 0.9100000262260437,
 					"id": 233696235,
 					"name": "Mod 1",
 					"type": "control"
 				},
 				{
-					"attenuation": 0.2800000011920929,
+					"attenuation": 0.7300000190734863,
 					"id": 533453183,
 					"name": "Mod 2",
 					"type": "control"
@@ -186,8 +187,8 @@
 			"res": 0.5,
 			"title": "VCF",
 			"type": "VCF",
-			"x": 964.0,
-			"y": 273.0
+			"x": 905.0,
+			"y": 256.0
 		},
 		{
 			"id": 1460307938,
@@ -211,8 +212,8 @@
 			"rightDelayTime": 0.0,
 			"title": "Mono to Stereo",
 			"type": "Mono to Stereo",
-			"x": 1192.0,
-			"y": 50.0
+			"x": 1133.0,
+			"y": 33.0
 		},
 		{
 			"id": 278093283,
@@ -227,8 +228,8 @@
 			"outputs": [],
 			"title": "Speaker Out",
 			"type": "Speaker Out",
-			"x": 1426.0,
-			"y": 227.0
+			"x": 1395.0,
+			"y": 208.0
 		},
 		{
 			"id": 1203394735,
@@ -243,8 +244,8 @@
 			"outputs": [],
 			"title": "Oscilloscope",
 			"type": "Oscilloscope",
-			"x": 1192.0,
-			"y": 309.0
+			"x": 1133.0,
+			"y": 292.0
 		}
 	],
 	"metadata": {},

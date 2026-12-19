@@ -59,21 +59,16 @@ public:
 	}
 
 	// get the next samples
-	inline void get(float* buffer, size_t size) {
-		// clear output
-		std::fill(buffer, buffer + size, 0.0f);
+	inline void get(OtAudioBuffer& buffer) {
+		buffer.clear();
 
 		// add all active voices to output
 		auto parameters = T::getParameters();
 
 		for (auto& voice : voices) {
 			if (voice.isActive()) {
-				float voiceData[OtAudioSettings::bufferSize];
-				voice.get(parameters, voiceData, OtAudioSettings::bufferSize);
-
-				for (size_t i = 0; i < OtAudioSettings::bufferSize; i++) {
-					buffer[i] += voiceData[i];
-				}
+				voice.get(parameters, voiceBuffer);
+				buffer.mix(voiceBuffer);
 			}
 		}
 	}
@@ -127,6 +122,7 @@ private:
 	std::array<T, numberOfVoices> voices;
 	std::unordered_map<int, size_t> index;
 	std::list<size_t> nextVoice;
+	OtAudioBuffer voiceBuffer{1};
 
 	// support functions
 	inline void noteOn(int note, int velocity) {
@@ -220,12 +216,10 @@ public:
 	inline int getVelocity() { return velocity; }
 
 	// get the next sample(s)
-	inline void get(T::Parameters& parameters, float* buffer, size_t size) {
+	inline void get(T::Parameters& parameters, OtAudioBuffer& buffer) {
 		T::setParameters(parameters);
 		setInputs();
-
-		float* out[] = { buffer };
-		T::compute(static_cast<int>(size), nullptr, out);
+		T::compute(static_cast<int>(buffer.getFrameCount()), nullptr, buffer.getChannels());
 
 		if (active && !gate && static_cast<float>(SDL_GetTicks()) > endTime) {
 			active = false;

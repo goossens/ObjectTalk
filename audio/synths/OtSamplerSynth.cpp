@@ -57,7 +57,7 @@ float OtSamplerSynth::getRenderWidth() {
 //
 
 float OtSamplerSynth::getRenderHeight() {
-	return ImGui::GetFrameHeightWithSpacing() * 4.0f;
+	return ImGui::GetFrameHeightWithSpacing() * 3.0f;
 }
 
 
@@ -102,20 +102,16 @@ void OtSamplerSynth::processMidiMessage(OtMidiMessage message) {
 //	OtSamplerSynth::get
 //
 
-void OtSamplerSynth::get(float* buffer, size_t size) {
+void OtSamplerSynth::get(OtAudioBuffer& buffer) {
 	// clear output
-	std::fill(buffer, buffer + size, 0.0f);
+	buffer.clear();
 
 	// add all active voices to output
 	if (sampleFileAsset.isReady()) {
 		for (auto& voice : voices) {
 			if (voice.isActive()) {
-				float voiceData[OtAudioSettings::bufferSize];
-				voice.get(sampleFileAsset->getSampleFile(), voiceData, OtAudioSettings::bufferSize);
-
-				for (size_t i = 0; i < OtAudioSettings::bufferSize; i++) {
-					buffer[i] += voiceData[i];
-				}
+				voice.get(sampleFileAsset->getSampleFile(), voiceBuffer);
+				buffer.mix(voiceBuffer);
 			}
 		}
 	}

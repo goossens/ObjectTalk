@@ -28,9 +28,9 @@ class OtMonophonicSampler : public OtCircuitClass {
 public:
 	// configure circuit
 	inline void configure() override {
-		frequencyInput = addInputPin("Freq", OtCircuitPinClass::Type::frequency)->hasTuning(true);
+		frequencyInput = addInputPin("Freq", OtCircuitPinClass::Type::frequency)->addTuning(true);
 		gateInput = addInputPin("Gate", OtCircuitPinClass::Type::control);
-		audioOutput = addOutputPin("Output", OtCircuitPinClass::Type::mono)->hasAttenuation(true);
+		audioOutput = addOutputPin("Output", OtCircuitPinClass::Type::mono)->addAttenuation(true);
 	}
 
 	// render custom fields
@@ -73,13 +73,13 @@ public:
 
 				if (frequencyInput->isSourceConnected()) {
 					for (size_t i = 0; i < OtAudioSettings::bufferSize; i++) {
-						frequency = frequencyInput->getSample(i);
+						frequency = frequencyInput->getAudioBuffer().at(0, i);
 					}
 				}
 
 				if (gateInput->isSourceConnected()) {
 					for (size_t i = 0; i < OtAudioSettings::bufferSize; i++) {
-						auto state = gateInput->getSample(i);
+						auto state = gateInput->getAudioBuffer().at(0, i);
 
 						if (gate == 0.0f && state == 1.0f) {
 							dt = frequency == 0.0f ? 1.0f : frequency / sampler.getRootFrequency();
@@ -93,14 +93,16 @@ public:
 					gate = 0.0f;
 				}
 
+				auto& output = audioOutput->getAudioBuffer();
+
 				for (size_t i = 0; i < OtAudioSettings::bufferSize; i++) {
-					audioOutput->setSample(i, sampler.get(offset));
+					output(0, i) = sampler.get(offset);
 					offset += dt;
 				}
 
 			} else {
 				gate = 0.0f;
-				audioOutput->setSamples(0.0f);
+				audioOutput->getAudioBuffer().clear();
 			}
 		}
 	};

@@ -31,7 +31,7 @@ public:
 	inline int getVelocity() { return velocity; }
 
 	// get the next sample(s)
-	void get(Parameters& parameters, float* buffer, size_t size);
+	void get(Parameters& parameters, OtAudioBuffer& buffer);
 
 private:
 	// properties

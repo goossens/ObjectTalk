@@ -71,7 +71,7 @@ public:
 	// get the value for the control (either from the knob or the connected stream)
 	inline float getValue(size_t t) {
 		if (pin && pin->isSourceConnected()) {
-			return pin->getSample(t);
+			return pin->getAudioBuffer().at(0, t);
 
 		} else {
 			return *value;

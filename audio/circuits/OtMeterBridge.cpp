@@ -20,14 +20,14 @@ class OtMeterBridge : public OtCircuitClass {
 public:
 	// configure circuit
 	inline void configure() override {
-		input1 = addInputPin("Input 1", OtCircuitPinClass::Type::mono)->hasMeter();
-		input2 = addInputPin("Input 2", OtCircuitPinClass::Type::mono)->hasMeter();
-		input3 = addInputPin("Input 3", OtCircuitPinClass::Type::mono)->hasMeter();
-		input4 = addInputPin("Input 4", OtCircuitPinClass::Type::mono)->hasMeter();
-		input5 = addInputPin("Input 5", OtCircuitPinClass::Type::mono)->hasMeter();
-		input6 = addInputPin("Input 6", OtCircuitPinClass::Type::mono)->hasMeter();
-		input7 = addInputPin("Input 7", OtCircuitPinClass::Type::mono)->hasMeter();
-		input8 = addInputPin("Input 8", OtCircuitPinClass::Type::mono)->hasMeter();
+		input1 = addInputPin("Input 1", OtCircuitPinClass::Type::mono)->addMeter();
+		input2 = addInputPin("Input 2", OtCircuitPinClass::Type::mono)->addMeter();
+		input3 = addInputPin("Input 3", OtCircuitPinClass::Type::mono)->addMeter();
+		input4 = addInputPin("Input 4", OtCircuitPinClass::Type::mono)->addMeter();
+		input5 = addInputPin("Input 5", OtCircuitPinClass::Type::mono)->addMeter();
+		input6 = addInputPin("Input 6", OtCircuitPinClass::Type::mono)->addMeter();
+		input7 = addInputPin("Input 7", OtCircuitPinClass::Type::mono)->addMeter();
+		input8 = addInputPin("Input 8", OtCircuitPinClass::Type::mono)->addMeter();
 	}
 
 	static constexpr const char* circuitName = "Meter Bridge";

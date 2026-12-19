@@ -16,6 +16,8 @@
 
 #include "OtAssert.h"
 
+#include "OtAudioBuffer.h"
+
 
 //
 //	OtCircularBuffer
@@ -32,6 +34,15 @@ public:
 	// insert samples
 	inline void insert(T* samples, size_t count) {
 		OtAssert(count < N);
+		std::copy(buffer + count, buffer + N, buffer);
+		std::copy(samples, samples + count, buffer + N - count);
+	}
+
+	inline void insert(OtAudioBuffer& audioBuffer) {
+		OtAssert(audioBuffer.getChannelCount() == 1);
+		OtAssert(audioBuffer.getFrameCount() < N);
+		auto samples = audioBuffer.getChannel(0);
+		auto count = audioBuffer.getFrameCount();
 		std::copy(buffer + count, buffer + N, buffer);
 		std::copy(samples, samples + count, buffer + N - count);
 	}

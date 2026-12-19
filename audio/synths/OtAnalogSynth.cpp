@@ -73,21 +73,17 @@ void OtAnalogSynth::processMidiMessage(OtMidiMessage message) {
 //	OtAnalogSynth::get
 //
 
-void OtAnalogSynth::get(float* buffer, size_t size) {
+void OtAnalogSynth::get(OtAudioBuffer& buffer) {
 	// clear output
-	std::fill(buffer, buffer + size, 0.0f);
+	buffer.clear();
 
 	// add all active voices to output
 	auto parameters = getParameters();
 
 	for (auto& voice : voices) {
 		if (voice.isActive()) {
-			float voiceData[OtAudioSettings::bufferSize];
-			voice.get(parameters, voiceData, OtAudioSettings::bufferSize);
-
-			for (size_t i = 0; i < OtAudioSettings::bufferSize; i++) {
-				buffer[i] += voiceData[i];
-			}
+			voice.get(parameters, voiceBuffer);
+			buffer.mix(voiceBuffer);
 		}
 	}
 }

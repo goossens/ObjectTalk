@@ -57,20 +57,14 @@ public:
 	// generate samples
 	void execute() override {
 		if (envelopeOutput->isDestinationConnected()) {
+			auto& output = envelopeOutput->getAudioBuffer();
+
 			if (triggerInput->isSourceConnected()) {
-				float input[OtAudioSettings::bufferSize];
-				float output[OtAudioSettings::bufferSize];
-
-				auto in = input;
-				auto out = output;
-
-				triggerInput->getSamples(input);
-
-				dsp.compute(OtAudioSettings::bufferSize, &in, &out);
-				envelopeOutput->setSamples(output);
+				auto& input = triggerInput->getAudioBuffer();
+				dsp.compute(OtAudioSettings::bufferSize, input.getChannels(), output.getChannels());
 
 			} else {
-				envelopeOutput->audioBuffer->clear(0.0f);
+				output.clear();
 			}
 		}
 	}

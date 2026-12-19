@@ -21,6 +21,7 @@
 
 #include "OtAsset.h"
 
+#include "OtAudioBuffer.h"
 #include "OtMidiMessage.h"
 #include "OtSampleFileAsset.h"
 #include "OtSamplerVoice.h"
@@ -51,7 +52,7 @@ public:
 	void processMidiMessage(OtMidiMessage message);
 
 	// get the next samples
-	void get(float* buffer, size_t size);
+	void get(OtAudioBuffer& buffer);
 
 private:
 	// properties
@@ -61,6 +62,7 @@ private:
 	std::array<OtSamplerVoice, numberOfVoices> voices;
 	std::unordered_map<int, size_t> index;
 	std::list<size_t> nextVoice;
+	OtAudioBuffer voiceBuffer{1};
 
 	// support functions
 	void noteOn(int note, int velocity);

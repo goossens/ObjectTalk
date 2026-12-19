@@ -11,6 +11,7 @@
 
 #include "nlohmann/json.hpp"
 
+#include "OtAudioBuffer.h"
 #include "OtAudioSettings.h"
 #include "OtAudioUi.h"
 #include "OtCircuitFactory.h"
@@ -66,18 +67,9 @@ public:
 	// generate samples
 	void execute() override {
 		if (signalOutput->isDestinationConnected()) {
-			float input[OtAudioSettings::bufferSize];
-			float output[OtAudioSettings::bufferSize];
-
-			for (size_t i = 0; i < OtAudioSettings::bufferSize; i++) {
-				input[i] = frequency;
-			}
-
-			auto in = input;
-			auto out = output;
-
-			dsp.compute(OtAudioSettings::bufferSize, &in, &out);
-			signalOutput->setSamples(output);
+			input.fill(frequency);
+			auto& output = signalOutput->getAudioBuffer();
+			dsp.compute(OtAudioSettings::bufferSize, input.getChannels(), output.getChannels());
 		}
 	};
 
@@ -86,6 +78,7 @@ public:
 
 private:
 	// work variables
+	OtAudioBuffer input{1};
 	OtCircuitPin signalOutput;
 	float frequency = 440.0f;
 };

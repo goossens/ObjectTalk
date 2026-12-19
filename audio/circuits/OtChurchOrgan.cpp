@@ -85,13 +85,11 @@ public:
 	void execute() override {
 		if (audioOutput->isDestinationConnected()) {
 			if (midiInput->isSourceConnected()) {
-				for (auto& message : midiInput->getMidiInputBuffer()) {
+				for (auto& message : midiInput->getMidiBuffer()) {
 					organ.processMidiMessage(message);
 				}
 
-				float buffer[OtAudioSettings::bufferSize];
-				organ.get(buffer, OtAudioSettings::bufferSize);
-				audioOutput->setSamples(buffer);
+				organ.get(audioOutput->getAudioBuffer());
 			}
 		}
 	};

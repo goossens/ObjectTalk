@@ -83,7 +83,7 @@ public:
 			customW = getKeyboardWidth();
 			customH = getKeyboardHeight();
 
-			auto& messages = input->getMidiInputBuffer();
+			auto& messages = input->getMidiBuffer();
 
 			for (auto& message : messages) {
 				if (message->isNoteOn()) {

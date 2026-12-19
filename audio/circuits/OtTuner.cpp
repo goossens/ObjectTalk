@@ -80,11 +80,8 @@ public:
 			customH = ImGui::GetFrameHeightWithSpacing() * 3.0f;
 
 			// add input signal to data buffer
-			float buffer[OtAudioSettings::bufferSize];
-			input->getSamples(buffer);
-
 			std::lock_guard<std::mutex> guard(mutex);
-			data.insert(buffer, OtAudioSettings::bufferSize);
+			data.insert(input->getAudioBuffer());
 
 		} else {
 			customW = getWidth();

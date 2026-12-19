@@ -160,7 +160,7 @@ void OtMixerInput::getStreamData([[maybe_unused]] int additional, [[maybe_unused
 		provider(buffer);
 
 	} else {
-		buffer.clear(0.0f);
+		buffer.clear();
 	}
 
 	if (!SDL_PutAudioStreamData(stream, buffer.data(), static_cast<int>(buffer.size() * sizeof(float)))) {

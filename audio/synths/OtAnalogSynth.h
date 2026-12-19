@@ -40,13 +40,15 @@ public:
 	void processMidiMessage(OtMidiMessage message);
 
 	// get the next samples
-	void get(float* buffer, size_t size);
+	void get(OtAudioBuffer& buffer);
 
 private:
 	// properties
 	std::array<OtAnalogVoice, numberOfVoices> voices;
 	std::unordered_map<int, size_t> index;
 	std::list<size_t> nextVoice;
+	OtAudioBuffer voiceBuffer{1};
+
 	OtAudioUi::AdsrState vcfAdsrState;
 	OtAudioUi::AdsrState vcaAdsrState;
 	static constexpr float envelopeHeight = 100.0f;

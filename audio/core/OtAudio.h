@@ -22,6 +22,7 @@
 
 #include "nlohmann/json_fwd.hpp"
 
+#include "OtAudioBuffer.h"
 #include "OtCircuit.h"
 #include "OtCircuitPin.h"
 #include "OtCircuitFactory.h"
@@ -148,6 +149,7 @@ private:
 
 	// signal processor to get the sound out
 	OtMixerInput mixerInput;
+	OtAudioBuffer mixerOutput{2};
 	void provideSignal(OtAudioBuffer& buffer);
 	std::mutex mutex;
 

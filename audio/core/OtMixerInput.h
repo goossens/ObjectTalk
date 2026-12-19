@@ -44,8 +44,7 @@ private:
 	// properties
 	SDL_AudioStream* stream = nullptr;
 	MIX_Track* track = nullptr;
-	OtAudioBuffer buffer{2};
-
+	OtAudioBuffer buffer{2, OtAudioBuffer::Layout::interleaved};
 	std::function<void(OtAudioBuffer&)> provider = nullptr;
 
 	// provide more data to the stream

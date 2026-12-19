@@ -9,6 +9,7 @@
 //	Include files
 //
 
+#include "OtAudioBuffer.h"
 #include "OtAudioSettings.h"
 #include "OtCircuitFactory.h"
 #include "OtFaust.h"
@@ -26,48 +27,54 @@ public:
 		OtAssert(this->dsp.getNumInputs() == 3);
 		OtAssert(this->dsp.getNumOutputs() == 1);
 
-		signalInput = addInputPin("Input", OtCircuitPinClass::Type::mono);
-		mod1Input = addInputPin("Mod 1", OtCircuitPinClass::Type::control)->hasAttenuation();
-		mod2Input = addInputPin("Mod 2", OtCircuitPinClass::Type::control)->hasAttenuation();
-		signalOutput = addOutputPin("Output", OtCircuitPinClass::Type::mono);
+		audioInput = addInputPin("Input", OtCircuitPinClass::Type::mono);
+		mod1Input = addInputPin("Mod 1", OtCircuitPinClass::Type::control)->addAttenuation();
+		mod2Input = addInputPin("Mod 2", OtCircuitPinClass::Type::control)->addAttenuation();
+		audioOutput = addOutputPin("Output", OtCircuitPinClass::Type::mono);
 	}
 
 	// generate samples
 	void execute() override {
-		float output[OtAudioSettings::bufferSize] = {0.0f};
+		if (audioOutput->isDestinationConnected()) {
+			auto& output = audioOutput->getAudioBuffer();
 
-		if (signalOutput->isDestinationConnected() && signalInput->isSourceConnected()) {
-			float signal[OtAudioSettings::bufferSize];
-			float mod1[OtAudioSettings::bufferSize] = {0.0f};
-			float mod2[OtAudioSettings::bufferSize] = {0.0f};
+			if (audioInput->isSourceConnected()) {
+				if (mod1Input->isSourceConnected()) {
+					mod1 = mod1Input->getAudioBuffer();
+					mod1.multiply(mod1Input->attenuation);
 
-			float* in[] = {signal, mod1, mod2};
-			auto out = output;
+				} else {
+					mod1.fill(1.0f);
+				}
 
-			signalInput->getSamples(signal);
+				if (mod2Input->isSourceConnected()) {
+					mod2 = mod1Input->getAudioBuffer();
+					mod2.multiply(mod2Input->attenuation);
 
-			if (mod1Input->isSourceConnected()) {
-				mod1Input->getSamples(mod1);
+				} else {
+					mod2.fill(1.0f);
+				}
+
+				float* in[] = {	audioInput->getAudioBuffer().getChannel(0), mod1.getChannel(0), mod2.getChannel(0) };
+				dsp.compute(OtAudioSettings::bufferSize, in, output.getChannels());
+
+			} else {
+				output.clear();
 			}
-
-			if (mod2Input->isSourceConnected()) {
-				mod2Input->getSamples(mod2);
-			}
-
-			dsp.compute(OtAudioSettings::bufferSize, in, &out);
 		}
-
-		signalOutput->setSamples(output);
 	}
 
 	static constexpr const char* circuitName = "VCF";
 	static constexpr OtCircuitClass::Category circuitCategory = OtCircuitClass::Category::processor;
 
 private:
-	OtCircuitPin signalInput;
+	OtCircuitPin audioInput;
 	OtCircuitPin mod1Input;
 	OtCircuitPin mod2Input;
-	OtCircuitPin signalOutput;
+	OtCircuitPin audioOutput;
+
+	OtAudioBuffer mod1{1};
+	OtAudioBuffer mod2{1};
 };
 
 static OtCircuitFactoryRegistration<OtVcfCircuit> registration;

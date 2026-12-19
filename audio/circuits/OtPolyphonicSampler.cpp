@@ -54,13 +54,14 @@ public:
 	void execute() override {
 		if (audioOutput->isDestinationConnected()) {
 			if (midiInput->isSourceConnected()) {
-				for (auto& message : midiInput->getMidiInputBuffer()) {
+				for (auto& message : midiInput->getMidiBuffer()) {
 					synth.processMidiMessage(message);
 				}
 
-				float buffer[OtAudioSettings::bufferSize];
-				synth.get(buffer, OtAudioSettings::bufferSize);
-				audioOutput->setSamples(buffer);
+				synth.get(audioOutput->getAudioBuffer());
+
+			} else {
+				audioOutput->getAudioBuffer().clear();
 			}
 		}
 	};

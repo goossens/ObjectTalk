@@ -5,6 +5,7 @@
 			"inputs": [],
 			"midiFile": "",
 			"midiSource": 0,
+			"on": true,
 			"outputs": [
 				{
 					"id": 2842390282,
@@ -22,6 +23,7 @@
 					"type": "control"
 				}
 			],
+			"portName": "",
 			"title": "MIDI Input",
 			"type": "MIDI Input",
 			"x": 1.0,
@@ -38,6 +40,7 @@
 					"type": "frequency"
 				}
 			],
+			"on": true,
 			"outputs": [
 				{
 					"attenuation": 0.44999998807907104,
@@ -65,6 +68,7 @@
 			],
 			"lowFreq": 100.0,
 			"lowLevel": -1.2999999523162842,
+			"on": true,
 			"outputs": [
 				{
 					"id": 2212498092,
@@ -73,7 +77,7 @@
 				}
 			],
 			"peak1Freq": 400.0,
-			"peak1Level": 20.200000762939453,
+			"peak1Level": 10.0,
 			"peak1Q": 40.0,
 			"peak2Freq": 1600.0,
 			"peak2Level": -11.800000190734863,
@@ -96,6 +100,7 @@
 				}
 			],
 			"leftDelayTime": 0.0,
+			"on": true,
 			"outputs": [
 				{
 					"id": 1492965834,
@@ -119,6 +124,7 @@
 					"type": "stereo"
 				}
 			],
+			"on": true,
 			"outputs": [],
 			"title": "Speaker Out",
 			"type": "Speaker Out",
@@ -134,6 +140,7 @@
 					"type": "mono"
 				}
 			],
+			"on": true,
 			"outputs": [],
 			"title": "Oscilloscope",
 			"type": "Oscilloscope",
@@ -144,11 +151,13 @@
 			"id": 942025815,
 			"inputs": [
 				{
+					"attenuation": 1.0,
 					"id": 1847356709,
 					"name": "Input",
 					"type": "mono"
 				}
 			],
+			"on": true,
 			"outputs": [],
 			"title": "Spectrum Analyzer",
 			"type": "Spectrum Analyzer",
@@ -164,6 +173,7 @@
 					"type": "mono"
 				}
 			],
+			"on": true,
 			"outputs": [],
 			"title": "Tuner",
 			"type": "Tuner",

@@ -88,19 +88,19 @@ public:
 	}
 
 	// set options
-	inline OtCircuitPin hasAttenuation(bool flag=true) {
+	inline OtCircuitPin addAttenuation(bool flag=true) {
 		OtAssert(type == Type::mono || type == Type::stereo || type == Type::control);
 		attenuationFlag = flag;
 		return shared_from_this();
 	}
 
-	inline OtCircuitPin hasTuning(bool flag=true) {
+	inline OtCircuitPin addTuning(bool flag=true) {
 		OtAssert(type == Type::frequency);
 		tuningFlag = flag;
 		return shared_from_this();
 	}
 
-	inline OtCircuitPin hasMeter() {
+	inline OtCircuitPin addMeter() {
 		OtAssert(type == Type::mono);
 		meter = std::make_shared<OtAudioUi::dbfsState>();
 		return shared_from_this();
@@ -109,6 +109,10 @@ public:
 	// check status
 	inline bool isInput() { return direction == Direction::input; }
 	inline bool isOutput() { return direction == Direction::output; }
+
+	inline bool hasAttenuation() { return attenuationFlag; }
+	inline bool hasTuning() { return tuningFlag; }
+	inline bool hasMeter() { return meter != nullptr; }
 
 	// handle connections
 	inline void connectToSource(OtCircuitPin srcPin) { sourcePin = srcPin; }
@@ -120,18 +124,9 @@ public:
 	inline void disconnectFromDestination() { destinationConnections--; }
 	inline bool isDestinationConnected() { return destinationConnections != 0; }
 
-	// access incoming and outgoing samples
-	float getSample(size_t channel, size_t sample);
-	inline float getSample(size_t sample) { return getSample(0, sample); }
-	void getSamples(float* samples);
-
-	void setSample(size_t channel, size_t sample, float value);
-	inline void setSample(size_t sample, float value) { setSample(0, sample, value); }
-	void setSamples(float* value);
-	void setSamples(float value);
-
-	inline OtMidiBuffer& getMidiInputBuffer() { return *(sourcePin->midiBuffer); }
-	inline OtMidiBuffer& getMidiOutputBuffer() { return *midiBuffer; }
+	// access incoming and outgoing buffers
+	inline OtAudioBuffer& getAudioBuffer() { return isInput() ? *(sourcePin->audioBuffer) : *audioBuffer; }
+	inline OtMidiBuffer& getMidiBuffer() { return isInput() ? *(sourcePin->midiBuffer) : *midiBuffer; }
 
 	// (de)serialize
 	nlohmann::json serialize(std::string* basedir=nullptr);

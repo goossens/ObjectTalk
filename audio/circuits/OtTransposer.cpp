@@ -22,28 +22,27 @@ public:
 	// configure circuit
 	inline void configure() override {
 		input = addInputPin("Input", OtCircuitPinClass::Type::frequency);
-		output1 = addOutputPin("Output 1", OtCircuitPinClass::Type::frequency)->hasTuning();
-		output2 = addOutputPin("Output 2", OtCircuitPinClass::Type::frequency)->hasTuning();
-		output3 = addOutputPin("Output 3", OtCircuitPinClass::Type::frequency)->hasTuning();
-		output4 = addOutputPin("Output 4", OtCircuitPinClass::Type::frequency)->hasTuning();
+		output1 = addOutputPin("Output 1", OtCircuitPinClass::Type::frequency)->addTuning();
+		output2 = addOutputPin("Output 2", OtCircuitPinClass::Type::frequency)->addTuning();
+		output3 = addOutputPin("Output 3", OtCircuitPinClass::Type::frequency)->addTuning();
+		output4 = addOutputPin("Output 4", OtCircuitPinClass::Type::frequency)->addTuning();
 	}
 
 	// process samples
 	void execute() override {
 		if (input->isSourceConnected()) {
-			for (size_t i = 0; i < OtAudioSettings::bufferSize; i++) {
-				float sample = input->getSample(i);
-				if (output1->isDestinationConnected()) { output1->setSample(i, sample); }
-				if (output2->isDestinationConnected()) { output2->setSample(i, sample); }
-				if (output3->isDestinationConnected()) { output3->setSample(i, sample); }
-				if (output4->isDestinationConnected()) { output4->setSample(i, sample); }
-			}
+			auto& in = input->getAudioBuffer();
+
+			if (output1->isDestinationConnected()) { output1->getAudioBuffer() = in; }
+			if (output2->isDestinationConnected()) { output2->getAudioBuffer() = in; }
+			if (output3->isDestinationConnected()) { output3->getAudioBuffer() = in; }
+			if (output4->isDestinationConnected()) { output4->getAudioBuffer() = in; }
 
 		} else {
-			if (output1->isDestinationConnected()) { output1->setSamples(0.0f); }
-			if (output2->isDestinationConnected()) { output2->setSamples(0.0f); }
-			if (output3->isDestinationConnected()) { output3->setSamples(0.0f); }
-			if (output4->isDestinationConnected()) { output4->setSamples(0.0f); }
+			if (output1->isDestinationConnected()) { output1->getAudioBuffer().clear(); }
+			if (output2->isDestinationConnected()) { output2->getAudioBuffer().clear(); }
+			if (output3->isDestinationConnected()) { output3->getAudioBuffer().clear(); }
+			if (output4->isDestinationConnected()) { output4->getAudioBuffer().clear(); }
 		}
 	};
 

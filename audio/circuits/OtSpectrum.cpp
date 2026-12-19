@@ -32,7 +32,7 @@ class OtSpectrum : public OtCircuitClass {
 public:
 	// configure circuit
 	inline void configure() override {
-		input = addInputPin("Input", OtCircuitPinClass::Type::mono)->hasAttenuation();
+		input = addInputPin("Input", OtCircuitPinClass::Type::mono)->addAttenuation();
 	}
 
 	// render custom fields
@@ -118,11 +118,11 @@ public:
 			customH = getSpectrumHeight() + ImGui::GetStyle().ItemSpacing.y;
 
 			// add input signal to data buffer
-			float buffer[OtAudioSettings::bufferSize];
-			input->getSamples(buffer);
+			in = input->getAudioBuffer();
+			in.multiply(input->attenuation);
 
 			std::lock_guard<std::mutex> guard(mutex);
-			data.insert(buffer, OtAudioSettings::bufferSize);
+			data.insert(in);
 
 		} else {
 			customW = getSpectrumWidth();
@@ -142,6 +142,7 @@ public:
 private:
 	// properties
 	OtCircuitPin input;
+	OtAudioBuffer in{1};
 
 	float customW;
 	float customH;

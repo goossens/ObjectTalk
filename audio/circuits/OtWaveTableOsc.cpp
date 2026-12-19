@@ -9,12 +9,15 @@
 //	Include files
 //
 
+#include <algorithm>
+
 #include "imgui.h"
 #include "nlohmann/json.hpp"
 
 #include "OtAsset.h"
 #include "OtUi.h"
 
+#include "OtAudioBuffer.h"
 #include "OtAudioSettings.h"
 #include "OtCircuitFactory.h"
 #include "OtWaveTableAsset.h"
@@ -28,9 +31,9 @@ class OtWaveTableOsc : public OtCircuitClass {
 public:
 	// configure circuit
 	inline void configure() override {
-		frequencyInput = addInputPin("Freq", OtCircuitPinClass::Type::frequency)->hasTuning(true);
-		shapeInput = addInputPin("Shape", OtCircuitPinClass::Type::control)->hasAttenuation(true);
-		audioOutput = addOutputPin("Output", OtCircuitPinClass::Type::mono)->hasAttenuation(true);
+		frequencyInput = addInputPin("Freq", OtCircuitPinClass::Type::frequency)->addTuning(true);
+		shapeInput = addInputPin("Shape", OtCircuitPinClass::Type::control)->addAttenuation(true);
+		audioOutput = addOutputPin("Output", OtCircuitPinClass::Type::mono)->addAttenuation(true);
 	}
 
 	// render custom fields
@@ -86,21 +89,19 @@ public:
 				float output[OtAudioSettings::bufferSize];
 
 				if (frequencyInput->isSourceConnected()) {
-					frequencyInput->getSamples(freq);
+					auto& buffer = frequencyInput->getAudioBuffer();
+					std::copy(buffer.begin(), buffer.end(), freq);
 
 				} else {
-					for (size_t i = 0; i < OtAudioSettings::bufferSize; i++) {
-						freq[i] = frequency;
-					}
+					std::fill(freq, freq + OtAudioSettings::bufferSize, frequency);
 				}
 
 				if (shapeInput->isSourceConnected()) {
-					shapeInput->getSamples(shp);
+					auto& buffer = shapeInput->getAudioBuffer();
+					std::copy(buffer.begin(), buffer.end(), shp);
 
 				} else {
-					for (size_t i = 0; i < OtAudioSettings::bufferSize; i++) {
-						shp[i] = shape;
-					}
+					std::fill(shp, shp + OtAudioSettings::bufferSize, shape);
 				}
 
 				for (size_t i = 0; i < OtAudioSettings::bufferSize; i++) {
@@ -112,10 +113,10 @@ public:
 					}
 				}
 
-				audioOutput->setSamples(output);
+				std::copy(output, output + OtAudioSettings::bufferSize, audioOutput->getAudioBuffer().data());
 
 			} else {
-				audioOutput->setSamples(0.0f);
+				audioOutput->getAudioBuffer().clear();
 			}
 		}
 	};
@@ -134,6 +135,8 @@ private:
 
 	// work variables
 	float phase = 0.0f;
+	OtAudioBuffer frequencyBuffer{1};
+	OtAudioBuffer shapeBuffer{1};
 };
 
 static OtCircuitFactoryRegistration<OtWaveTableOsc> registration;

@@ -22,25 +22,29 @@ public:
 	// configure circuit
 	inline void configure() override {
 		audioInput = addInputPin("Input", OtCircuitPinClass::Type::mono);
-		cvInput = addInputPin("CV", OtCircuitPinClass::Type::control)->hasAttenuation();
-		audioOutput = addOutputPin("Output", OtCircuitPinClass::Type::mono)->hasAttenuation();
+		cvInput = addInputPin("CV", OtCircuitPinClass::Type::control)->addAttenuation();
+		audioOutput = addOutputPin("Output", OtCircuitPinClass::Type::mono)->addAttenuation();
 	}
 
 	// process samples
 	void execute() override {
 		if (audioOutput->isDestinationConnected()) {
-			if (audioInput->isSourceConnected()) {
-				for (size_t i = 0; i < OtAudioSettings::bufferSize; i++) {
-					if (cvInput->isSourceConnected()) {
-						audioOutput->setSample(i, audioInput->getSample(i) * cvInput->getSample(i));
+			auto& output = audioOutput->getAudioBuffer();
 
-					} else {
-						audioOutput->setSample(i, audioInput->getSample(i));
-					}
+			if (audioInput->isSourceConnected()) {
+				auto& input = audioInput->getAudioBuffer();
+
+				if (cvInput->isSourceConnected()) {
+					auto& cv = cvInput->getAudioBuffer();
+					output.multiply(input, cv);
+					output.multiply(cvInput->attenuation);
+
+				} else {
+					output = input;
 				}
 
 			} else {
-				audioOutput->setSamples(0.0f);
+				output.clear();
 			}
 		}
 	};

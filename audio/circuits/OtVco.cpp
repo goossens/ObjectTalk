@@ -11,6 +11,7 @@
 
 #include "nlohmann/json.hpp"
 
+#include "OtAudioBuffer.h"
 #include "OtAudioSettings.h"
 #include "OtAudioUi.h"
 #include "OtCircuitFactory.h"
@@ -28,8 +29,8 @@ public:
 		OtAssert(this->dsp.getNumInputs() == 1);
 		OtAssert(this->dsp.getNumOutputs() == 1);
 
-		frequencyInput = addInputPin("Freq", OtCircuitPinClass::Type::frequency)->hasTuning(true);
-		audioOutput = addOutputPin("Output", OtCircuitPinClass::Type::mono)->hasAttenuation(true);
+		frequencyInput = addInputPin("Freq", OtCircuitPinClass::Type::frequency)->addTuning(true);
+		audioOutput = addOutputPin("Output", OtCircuitPinClass::Type::mono)->addAttenuation(true);
 	}
 
 	// render custom fields
@@ -70,23 +71,13 @@ public:
 	// generate samples
 	void execute() override {
 		if (audioOutput->isDestinationConnected()) {
-			float input[OtAudioSettings::bufferSize];
-			float output[OtAudioSettings::bufferSize];
-
 			if (frequencyInput->isSourceConnected()) {
-				frequencyInput->getSamples(input);
+				dsp.compute(OtAudioSettings::bufferSize, frequencyInput->getAudioBuffer().getChannels(), audioOutput->getAudioBuffer().getChannels());
 
 			} else {
-				for (size_t i = 0; i < OtAudioSettings::bufferSize; i++) {
-					input[i] = frequency;
-				}
+				frequencyBuffer.fill(frequency);
+				dsp.compute(OtAudioSettings::bufferSize, frequencyBuffer.getChannels(), audioOutput->getAudioBuffer().getChannels());
 			}
-
-			auto in = input;
-			auto out = output;
-
-			dsp.compute(OtAudioSettings::bufferSize, &in, &out);
-			audioOutput->setSamples(output);
 		}
 	};
 
@@ -98,6 +89,7 @@ private:
 	OtCircuitPin frequencyInput;
 	OtCircuitPin audioOutput;
 	float frequency = 440.0f;
+	OtAudioBuffer frequencyBuffer{1};
 };
 
 static OtCircuitFactoryRegistration<OtVcoCircuit> registration;

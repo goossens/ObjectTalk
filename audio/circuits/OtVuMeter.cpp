@@ -43,11 +43,9 @@ public:
 	// process samples
 	inline void execute() override {
 		if (input->isSourceConnected()) {
-			float buffer[OtAudioSettings::bufferSize * 2];
-			input->getSamples(buffer);
-
-			OtAudioUi::dbfsUpdate(leftState, buffer, OtAudioSettings::bufferSize);
-			OtAudioUi::dbfsUpdate(rightState, buffer + OtAudioSettings::bufferSize, OtAudioSettings::bufferSize);
+			auto& buffer = input->getAudioBuffer();
+			OtAudioUi::dbfsUpdate(leftState, buffer.getChannel(0), buffer.getFrameCount());
+			OtAudioUi::dbfsUpdate(rightState, buffer.getChannel(1), buffer.getFrameCount());
 
 		} else {
 			OtAudioUi::dbfsReset(leftState);

@@ -12,6 +12,7 @@
 //	Include files
 //
 
+#include "OtAudioBuffer.h"
 #include "OtSampleFile.h"
 
 
@@ -31,7 +32,7 @@ public:
 	inline int getVelocity() { return velocity; }
 
 	// get the next sample(s)
-	void get(OtSampleFile& samples, float* buffer, size_t size);
+	void get(OtSampleFile& samples, OtAudioBuffer& buffer);
 
 private:
 	int note;

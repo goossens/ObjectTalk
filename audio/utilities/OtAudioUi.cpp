@@ -340,7 +340,7 @@ void OtAudioUi::dbfsUpdate(dbfsState& state, float* samples, size_t size) {
 		samples++;
 	}
 
-	auto rms = std::sqrt(sumOfSquares / OtAudioSettings::bufferSize);
+	auto rms = std::sqrt(sumOfSquares / size);
 	state.decibels = OtAudioUtilities::linearToDbfs(rms);
 
 	std::lock_guard<std::mutex> guard(state.mutex);

@@ -34,7 +34,7 @@ class OtSampleInputCircuit : public OtCircuitClass {
 public:
 	// configure circuit
 	inline void configure() override {
-		audioOutput = addOutputPin("Output", OtCircuitPinClass::Type::mono)->hasAttenuation();
+		audioOutput = addOutputPin("Output", OtCircuitPinClass::Type::mono)->addAttenuation();
 	}
 
 	// render custom fields
@@ -103,7 +103,7 @@ public:
 		std::lock_guard<std::mutex> guard(mutex);
 
 		if (audioOutput->isDestinationConnected() && asset->isReady() && playing) {
-			float output[OtAudioSettings::bufferSize];
+			auto& output = audioOutput->getAudioBuffer();
 			auto& sampler = asset->getSampleFile();
 
 			for (size_t i = 0; i < OtAudioSettings::bufferSize; i++) {
@@ -124,10 +124,8 @@ public:
 				}
 			}
 
-			audioOutput->setSamples(output);
-
 		} else {
-			audioOutput->setSamples(0.0f);
+			audioOutput->getAudioBuffer().clear();
 		}
 	}
 

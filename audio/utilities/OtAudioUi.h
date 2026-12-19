@@ -19,6 +19,7 @@
 #include "OtFontAudio.h"
 #include "OtUi.h"
 
+#include "OtAudioBuffer.h"
 #include "OtAudioSettings.h"
 
 //

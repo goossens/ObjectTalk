@@ -26,33 +26,105 @@
 
 class OtAudioBuffer {
 public:
+	// buffer layout
+	enum class Layout {
+		planar,
+		interleaved
+	};
+
 	// constructor
-	OtAudioBuffer(size_t c) : channels(c) {
-		buffer.resize(channels * OtAudioSettings::bufferSize);
+	OtAudioBuffer(size_t channels, Layout layout=Layout::planar, size_t frames=OtAudioSettings::bufferSize) :
+		channels(channels), layout(layout), frames(frames), buffer(channels * frames, 0.0f) {
+
+		if (layout == Layout::planar) {
+			pointers.resize(channels);
+
+			for (size_t i = 0; i < channels; i++) {
+				pointers[i] = buffer.data() + i * frames;
+			}
+		}
 	}
 
-	// clear the buffer with specified value
-	inline void clear(float value=0.0f) {
+	// assignment operator
+	OtAudioBuffer& operator=(OtAudioBuffer& other) {
+		OtAssert(channels == other.channels);
+		OtAssert(frames == other.frames);
+		convertFrom(other);
+		return *this;
+	}
+
+	// clear the buffer
+	inline void clear() {
+		std::fill(begin(), end(), 0.0f);
+	}
+
+	// fill the buffer with specified value
+	inline void fill(float value) {
 		std::fill(begin(), end(), value);
 	}
 
-	// access buffer members
-	inline void set(size_t channel, size_t sample, float value) {
-		buffer[channel * OtAudioSettings::bufferSize + sample] = value;
+	// access data members
+	inline float& at(size_t channel, size_t frame) {
+		return buffer[getIndex(channel, frame)];
 	}
 
-	inline float& get(size_t channel, size_t sample) {
-		return buffer[channel * OtAudioSettings::bufferSize + sample];
+	inline float& operator()(size_t channel, size_t frame) {
+		return buffer[getIndex(channel, frame)];
 	}
 
-	// mix signal with buffer
-	inline void mix(size_t channel, size_t sample, float value) {
-		buffer[channel * OtAudioSettings::bufferSize + sample] += value;
+	inline float& operator[](size_t index) {
+		return buffer[index];
 	}
 
+	// get pointer to channel pointers (in planar layout) (for use in Faust DSP calls)
+	inline float** getChannels() {
+		OtAssert(layout == Layout::planar);
+		return pointers.data();
+	}
+
+	// get pointer to specified channel samples
+	inline float* getChannel(size_t channel) {
+		OtAssert(layout == Layout::planar);
+		OtAssert(channel < channels);
+		return pointers[channel];
+	}
+
+	//  scale the audio data by the given factor
+	inline void multiply(float factor) {
+		for (auto& sample : buffer) {
+			sample *= factor;
+		}
+	}
+
+	//  scale the audio data by the given factors
+	inline void multiply(OtAudioBuffer& factors) {
+		OtAssert(channels == factors.channels);
+		OtAssert(layout == factors.layout);
+		OtAssert(frames == factors.frames);
+
+		for (size_t i = 0; i < size(); i++) {
+			buffer[i] *= factors[i];
+		}
+	}
+
+	inline void multiply(OtAudioBuffer& other, OtAudioBuffer& factors) {
+		OtAssert(channels == other.channels);
+		OtAssert(channels == factors.channels);
+		OtAssert(layout == other.layout);
+		OtAssert(layout == factors.layout);
+		OtAssert(frames == other.frames);
+		OtAssert(frames == factors.frames);
+
+		for (size_t i = 0; i < size(); i++) {
+			buffer[i] = other[i] * factors[i];
+		}
+	}
+
+	// mix signal with other buffer
 	inline void mix(const OtAudioBuffer& input) {
-		// sanity check
 		OtAssert(channels == input.channels);
+		OtAssert(layout == input.layout);
+		OtAssert(frames == input.frames);
 
 		for (size_t i = 0; i < size(); i++) {
 			buffer[i] += input.buffer[i];
@@ -61,7 +133,8 @@ public:
 
 	// get buffer information
 	inline size_t getChannelCount() { return channels; }
-	inline float* getChannelData(size_t channel) { return buffer.data() + channel * OtAudioSettings::bufferSize; }
+	inline size_t getFrameCount() { return frames; }
+	inline Layout getLayout() { return layout; }
 
 	inline float* data() { return buffer.data(); }
 	inline size_t size() { return buffer.size(); }
@@ -71,7 +144,39 @@ public:
 	inline float* end() { return buffer.data() + buffer.size(); }
 
 private:
-	// buffer
-	size_t channels = 0;
+	// properties
+	size_t channels;
+	Layout layout;
+	size_t frames;
 	std::vector<float> buffer;
+	std::vector<float*> pointers;
+
+	// support functions
+	inline size_t getIndex(size_t channel, size_t frame) const {
+		return(layout == Layout::planar) ? channel * frames + frame : frame * channels + channel;
+	}
+
+	inline void convertFrom(OtAudioBuffer& other) {
+		auto p = other.data();
+
+		if (layout == other.layout) {
+			buffer = other.buffer;
+
+		} else {
+			if (layout == Layout::planar) {
+				for (size_t f = 0; f < frames; f++) {
+					for (size_t c = 0; c < channels; c++) {
+						buffer[c * frames + f] = p[f * channels + c];
+					}
+				}
+
+			} else {
+				for (size_t c = 0; c < channels; c++) {
+					for (size_t f = 0; f < frames; f++) {
+						buffer[f * channels + c] = p[c * frames + f];
+					}
+				}
+			}
+		}
+	}
 };

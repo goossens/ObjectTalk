@@ -55,9 +55,9 @@ void OtSamplerVoice::cancel() {
 //	OtSamplerVoice::get
 //
 
-void OtSamplerVoice::get(OtSampleFile& samples, float* buffer, size_t size) {
-	for (size_t i = 0; i < size; i++) {
-		buffer[i] = samples.get(offset);
+void OtSamplerVoice::get(OtSampleFile& samples, OtAudioBuffer& buffer) {
+	for (size_t i = 0; i < buffer.size(); i++) {
+		buffer(0, i) = samples.get(offset);
 		offset += dt;
 	}
 

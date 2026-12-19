@@ -53,15 +53,14 @@ void OtAnalogVoice::cancel() {
 //	OtAnalogVoice::get
 //
 
-void OtAnalogVoice::get(Parameters& parameters, float* buffer, size_t size) {
+void OtAnalogVoice::get(Parameters& parameters, OtAudioBuffer& buffer) {
 	setParameters(parameters);
 	setVcoFrequency1(frequency);
 	setVcoFrequency2(frequency);
 	setVcfGate(static_cast<float>(gate));
 	setVcaGate(static_cast<float>(gate));
 
-	float* output[] = {buffer};
-	compute(static_cast<int>(size), nullptr, output);
+	compute(static_cast<int>(buffer.getFrameCount()), nullptr, buffer.getChannels());
 
 	if (!gate && static_cast<float>(SDL_GetTicks()) > endTime) {
 		endTime = 0;

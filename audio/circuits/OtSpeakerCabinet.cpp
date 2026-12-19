@@ -88,24 +88,20 @@ public:
 	// run for one buffer
 	void execute() override {
 		if (audioOutput->isDestinationConnected()) {
-			float output[OtAudioSettings::bufferSize];
-
 			if (audioInput->isSourceConnected()) {
-				float input[OtAudioSettings::bufferSize];
-				audioInput->getSamples(input);
-
 				if (isOn()) {
-					convolver.process(input, output, OtAudioSettings::bufferSize);
+					convolver.process(
+						audioInput->getAudioBuffer().data(),
+						audioOutput->getAudioBuffer().data(),
+						OtAudioSettings::bufferSize);
 
 				} else {
-					std::copy(input, input + OtAudioSettings::bufferSize, output);
+					audioOutput->getAudioBuffer() = audioInput->getAudioBuffer();
 				}
 
 			} else {
-				std::fill(output, output + OtAudioSettings::bufferSize, 0.0f);
+				audioInput->getAudioBuffer().clear();
 			}
-
-			audioOutput->setSamples(output);
 		}
 	}
 

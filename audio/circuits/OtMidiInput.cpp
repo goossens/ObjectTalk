@@ -317,7 +317,7 @@ public:
 	// generate output by evaluating MIDI messages
 	void execute() override {
 		bool noteOff = false;
-		auto& midiBuffer = midiOutput->getMidiOutputBuffer();
+		auto& midiBuffer = midiOutput->getMidiBuffer();
 		midiBuffer.clear();
 
 		processEvents([&](OtMidiMessage message) {
@@ -343,18 +343,18 @@ public:
 
 		// send freq signal (if connected)
 		if (freqOutput->isDestinationConnected()) {
-			freqOutput->setSamples(freq);
+			freqOutput->getAudioBuffer().fill(freq);
 
 		} else {
-			freqOutput->setSamples(0.0f);
+			freqOutput->getAudioBuffer().clear();
 		}
 
 		// send gate signal (if connected)
 		if (gateOutput->isDestinationConnected()) {
-			gateOutput->setSamples((gate && !noteOff) ? 1.0f : 0.0f);
+			gateOutput->getAudioBuffer().fill((gate && !noteOff) ? 1.0f : 0.0f);
 
 		} else {
-			gateOutput->setSamples(0.0f);
+			gateOutput->getAudioBuffer().clear();
 		}
 
 		noteOff = false;

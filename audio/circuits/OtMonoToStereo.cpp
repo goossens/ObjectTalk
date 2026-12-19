@@ -69,20 +69,22 @@ public:
 	// process samples
 	void execute() override {
 		if (output->isDestinationConnected()) {
+			auto& outputBuffer = output->getAudioBuffer();
+
 			if (input->isSourceConnected()) {
+				auto& inputBuffer = input->getAudioBuffer();
 				auto angle = (panLevel * OtAudioSettings::pi / 4.0f) + OtAudioSettings::pi / 4.0f;
 				auto leftGain = std::cos(angle);
 				auto rightGain = std::sin(angle);
 
 				for (size_t i = 0; i < OtAudioSettings::bufferSize; i++) {
-					auto value = input->getSample(i);
-
-					output->setSample(0, i, leftDelay.process(value, leftDelayTimeInMs) * leftGain);
-					output->setSample(1, i, rightDelay.process(value, rightDelayTimeInMs) * rightGain);
+					auto value = inputBuffer(0, i);
+					outputBuffer(0, i) = leftDelay.process(value, leftDelayTimeInMs) * leftGain;
+					outputBuffer(1, i) = rightDelay.process(value, rightDelayTimeInMs) * rightGain;
 				}
 
 			} else {
-				output->setSamples(0.0f);
+				outputBuffer.clear();
 			}
 		}
 	};

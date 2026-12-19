@@ -3,6 +3,7 @@
 		{
 			"id": 3246016607,
 			"inputs": [],
+			"on": true,
 			"outputs": [
 				{
 					"id": 538500407,
@@ -10,10 +11,10 @@
 					"type": "mono"
 				}
 			],
-			"pink": 1.0,
+			"pink": 0.4399999976158142,
 			"title": "Noise",
 			"type": "Noise",
-			"white": 0.46000000834465027,
+			"white": 0.23999999463558197,
 			"x": 60.0,
 			"y": 191.0
 		},
@@ -30,6 +31,7 @@
 			],
 			"lowFreq": 220.0,
 			"lowLevel": 0.0,
+			"on": true,
 			"outputs": [
 				{
 					"id": 2711804634,
@@ -55,11 +57,13 @@
 			"id": 235705912,
 			"inputs": [
 				{
+					"attenuation": 1.0,
 					"id": 2591914044,
 					"name": "Input",
 					"type": "mono"
 				}
 			],
+			"on": true,
 			"outputs": [],
 			"title": "Spectrum Analyzer",
 			"type": "Spectrum Analyzer",
@@ -76,6 +80,7 @@
 				}
 			],
 			"leftDelayTime": 0.0,
+			"on": true,
 			"outputs": [
 				{
 					"id": 4107369936,
@@ -99,10 +104,11 @@
 					"type": "stereo"
 				}
 			],
+			"on": true,
 			"outputs": [],
 			"title": "Speaker Out",
 			"type": "Speaker Out",
-			"x": 977.0,
+			"x": 1021.0,
 			"y": 46.0
 		}
 	],

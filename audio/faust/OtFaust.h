@@ -118,24 +118,18 @@ public:
 	void execute() override {
 		if (audioOutput->isDestinationConnected()) {
 			if (audioInput->isSourceConnected()) {
-				float input[OtAudioSettings::bufferSize];
-				audioInput->getSamples(input);
-
 				if (this->isOn()) {
-					float output[OtAudioSettings::bufferSize];
-
-					auto in = input;
-					auto out = output;
-
-					this->dsp.compute(OtAudioSettings::bufferSize, &in, &out);
-					audioOutput->setSamples(output);
+					this->dsp.compute(
+						OtAudioSettings::bufferSize,
+						audioInput->getAudioBuffer().getChannels(),
+						audioOutput->getAudioBuffer().getChannels());
 
 				} else {
-					audioOutput->setSamples(input);
+					audioOutput->getAudioBuffer() = audioInput->getAudioBuffer();
 				}
 
 			} else {
-				audioOutput->setSamples(0.0f);
+				audioOutput->getAudioBuffer().clear();
 			}
 		}
 	}
@@ -169,24 +163,19 @@ public:
 	void execute() override {
 		if (audioOutput->isDestinationConnected()) {
 			if (audioInput->isSourceConnected()) {
-				float input[OtAudioSettings::bufferSize * 2];
-				audioInput->getSamples(input);
 
 				if (this->isOn()) {
-					float output[OtAudioSettings::bufferSize * 2];
-
-					float* in[] = { input, input + OtAudioSettings::bufferSize };
-					float* out[] = { output, output + OtAudioSettings::bufferSize };
-
-					this->dsp.compute(OtAudioSettings::bufferSize, in, out);
-					audioOutput->setSamples(output);
+					this->dsp.compute(
+						OtAudioSettings::bufferSize,
+						audioInput->getAudioBuffer().getChannels(),
+						audioOutput->getAudioBuffer().getChannels());
 
 				} else {
-					audioOutput->setSamples(input);
+					audioOutput->getAudioBuffer() = audioInput->getAudioBuffer();
 				}
 
 			} else {
-				audioOutput->setSamples(0.0f);
+				audioOutput->getAudioBuffer().clear();
 			}
 		}
 	}

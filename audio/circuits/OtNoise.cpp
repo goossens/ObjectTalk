@@ -31,10 +31,7 @@ public:
 	// generate samples
 	void execute() override {
 		if (signalOutput->isDestinationConnected()) {
-			float output[OtAudioSettings::bufferSize];
-			auto out = output;
-			dsp.compute(OtAudioSettings::bufferSize, nullptr, &out);
-			signalOutput->setSamples(output);
+			dsp.compute(OtAudioSettings::bufferSize, nullptr, signalOutput->getAudioBuffer().getChannels());
 		}
 	};
 

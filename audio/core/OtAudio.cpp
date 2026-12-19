@@ -21,6 +21,7 @@
 
 #include "OtAudio.h"
 #include "OtAudioSettings.h"
+#include "OtAudioUtilities.h"
 #include "OtCircuitPin.h"
 
 
@@ -52,7 +53,7 @@ void OtAudio::provideSignal(OtAudioBuffer& buffer) {
 		needsSorting = false;
 	}
 
-	buffer.clear();
+	mixerOutput.clear();
 
 	// execute all circuits (in depth-first order)
 	for (auto& circuit : circuits) {
@@ -64,7 +65,7 @@ void OtAudio::provideSignal(OtAudioBuffer& buffer) {
 					if (pin->isSourceConnected()) {
 						OtAudioUi::dbfsUpdate(
 							*pin->meter,
-							pin->sourcePin->audioBuffer->getChannelData(0),
+							pin->sourcePin->audioBuffer->getChannel(0),
 							OtAudioSettings::bufferSize);
 
 						} else {
@@ -75,29 +76,42 @@ void OtAudio::provideSignal(OtAudioBuffer& buffer) {
 
 			circuit->execute();
 
+			// special handling for pins that have postprocessing requirements
 			circuit->eachOutput([](OtCircuitPin pin) {
-				if (pin->meter) {
-					if (pin->isDestinationConnected()) {
-						OtAudioUi::dbfsUpdate(
-							*pin->meter,
-							pin->audioBuffer->getChannelData(0),
-							OtAudioSettings::bufferSize);
+				if (pin->hasAttenuation() && pin->isDestinationConnected()) {
+					auto p = pin->audioBuffer->data();
+					auto size = pin->audioBuffer->size();
 
-						} else {
-							OtAudioUi::dbfsReset(*pin->meter);
-						}
+					for (size_t i = 0; i < size; i++) {
+						*p++ *= pin->attenuation;
 					}
+				}
+
+				if (pin->hasTuning() && pin->isDestinationConnected()) {
+					auto p = pin->audioBuffer->data();
+					auto size = pin->audioBuffer->size();
+
+					for (size_t i = 0; i < size; i++) {
+						*p++ = OtAudioUtilities::tune(*p, pin->tuning);
+					}
+				}
+
+				if (pin->hasMeter()) {
+					if (pin->isDestinationConnected()) {
+						auto& buffer = pin->getAudioBuffer();
+						OtAudioUi::dbfsUpdate(*pin->meter, buffer.getChannel(0), buffer.size());
+
+					} else {
+						OtAudioUi::dbfsReset(*pin->meter);
+					}
+				}
 			});
 
 			// if the circuit is an output circuit, get the stream and mix it
 			if (circuit->category == OtCircuitClass::Category::output) {
 				circuit->eachInput([&](OtCircuitPin pin) {
 					if (pin->isSourceConnected()) {
-						auto source = pin->getSource();
-
-						if (source->audioBuffer) {
-							buffer.mix(*source->audioBuffer);
-						}
+						mixerOutput.mix(pin->getAudioBuffer());
 					}
 				});
 			}
@@ -108,18 +122,7 @@ void OtAudio::provideSignal(OtAudioBuffer& buffer) {
 	}
 
 	// interleave the audio as expected by SDL3
-	static constexpr size_t stereoBufferSize = OtAudioSettings::bufferSize * 2;
-	float tmp[stereoBufferSize];
-	auto output = buffer.data();
-	std::copy(output, output + stereoBufferSize, tmp);
-
-	auto left = tmp;
-	auto right = tmp + OtAudioSettings::bufferSize;
-
-	for (size_t i = 0; i < OtAudioSettings::bufferSize; i++) {
-		*output++ = *left++;
-		*output++ = *right++;
-	}
+	buffer = mixerOutput;
 }
 
 

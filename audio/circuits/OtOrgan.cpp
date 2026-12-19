@@ -14,6 +14,7 @@
 #include "OtUi.h"
 
 #include "OtAudioSettings.h"
+#include "OtAudioUi.h"
 #include "OtCircuitFactory.h"
 #include "OtInstrument.h"
 #include "OtOrgan.h"

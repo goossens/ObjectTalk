@@ -86,8 +86,8 @@
 			"rightDelayTime": 0.0,
 			"title": "Mono to Stereo",
 			"type": "Mono to Stereo",
-			"x": 622.0,
-			"y": 202.0
+			"x": 598.0,
+			"y": 201.0
 		},
 		{
 			"amount": 0.6700000166893005,
@@ -145,7 +145,24 @@
 			"title": "MIDI Probe",
 			"type": "MIDI Probe",
 			"x": 373.0,
-			"y": 464.0
+			"y": 470.0
+		},
+		{
+			"id": 4110410065,
+			"inputs": [
+				{
+					"attenuation": 1.0,
+					"id": 2235087468,
+					"name": "Input",
+					"type": "mono"
+				}
+			],
+			"on": true,
+			"outputs": [],
+			"title": "Spectrum Analyzer",
+			"type": "Spectrum Analyzer",
+			"x": 895.0,
+			"y": 352.0
 		}
 	],
 	"metadata": {},
@@ -174,6 +191,11 @@
 			"from": 608218665,
 			"id": 2711986256,
 			"to": 2798327178
+		},
+		{
+			"from": 1593203505,
+			"id": 2311966060,
+			"to": 2235087468
 		}
 	]
 }

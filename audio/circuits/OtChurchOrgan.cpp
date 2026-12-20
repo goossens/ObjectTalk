@@ -17,6 +17,7 @@
 #include "OtAudioUi.h"
 #include "OtChurchOrgan.h"
 #include "OtCircuitFactory.h"
+#include "OtFaustVoice.h"
 #include "OtInstrument.h"
 
 
@@ -24,8 +25,7 @@
 //	OtChurchOrganVoice
 //
 
-class OtChurchOrganVoice : public OtInstrumentVoice<OtChurchOrgan> {
-public:
+struct OtChurchOrganVoice : public OtFaustVoice<OtChurchOrgan> {
 	// get the ADSR release time
 	inline float getReleaseTime() override { return getVcaRelease(); }
 

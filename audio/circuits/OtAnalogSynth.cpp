@@ -17,6 +17,7 @@
 #include "OtAudioUi.h"
 #include "OtAnalogSynth.h"
 #include "OtCircuitFactory.h"
+#include "OtFaustVoice.h"
 #include "OtInstrument.h"
 
 
@@ -24,8 +25,7 @@
 //	OtAnalogSynthVoice
 //
 
-class OtAnalogSynthVoice : public OtInstrumentVoice<OtAnalogSynth> {
-public:
+struct OtAnalogSynthVoice : public OtFaustVoice<OtAnalogSynth> {
 	// get the ADSR release time
 	inline float getReleaseTime() override { return getVcaRelease(); }
 

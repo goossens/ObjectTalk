@@ -1,0 +1,190 @@
+{
+	"circuits": [
+		{
+			"id": 1315334498,
+			"inputs": [],
+			"midiFile": "assets/chopin.mid",
+			"midiSource": 1,
+			"on": true,
+			"outputs": [
+				{
+					"id": 608218665,
+					"name": "MIDI",
+					"type": "midi"
+				},
+				{
+					"id": 3935145354,
+					"name": "Freq",
+					"type": "frequency"
+				},
+				{
+					"id": 2895604225,
+					"name": "Gate",
+					"type": "control"
+				}
+			],
+			"portName": "",
+			"title": "MIDI Input",
+			"type": "MIDI Input",
+			"x": 5.0,
+			"y": 465.0
+		},
+		{
+			"id": 905651916,
+			"inputs": [
+				{
+					"id": 2748814373,
+					"name": "MIDI",
+					"type": "midi"
+				}
+			],
+			"on": true,
+			"outputs": [
+				{
+					"attenuation": 1.0,
+					"id": 1606956126,
+					"name": "Output",
+					"type": "mono"
+				}
+			],
+			"sampler": "assets/piano.wav",
+			"title": "Sampler Synth",
+			"type": "Sampler Synth",
+			"x": 377.0,
+			"y": 337.0
+		},
+		{
+			"id": 3923438763,
+			"inputs": [
+				{
+					"id": 4267020127,
+					"name": "Input",
+					"type": "mono"
+				}
+			],
+			"leftDelayTime": 0.0,
+			"on": true,
+			"outputs": [
+				{
+					"id": 2098382906,
+					"name": "Output",
+					"type": "stereo"
+				}
+			],
+			"panLevel": 0.0,
+			"rightDelayTime": 0.0,
+			"title": "Mono to Stereo",
+			"type": "Mono to Stereo",
+			"x": 671.0,
+			"y": 203.0
+		},
+		{
+			"amount": 0.6700000166893005,
+			"damping": 0.41999998688697815,
+			"id": 217838698,
+			"inputs": [
+				{
+					"id": 1336577720,
+					"name": "Input",
+					"type": "stereo"
+				}
+			],
+			"on": true,
+			"outputs": [
+				{
+					"id": 1776611848,
+					"name": "Output",
+					"type": "stereo"
+				}
+			],
+			"size": 0.75,
+			"spread": 0.6899999976158142,
+			"title": "Freeverb",
+			"type": "Freeverb",
+			"x": 968.0,
+			"y": 69.0
+		},
+		{
+			"id": 278093283,
+			"inputs": [
+				{
+					"id": 248961618,
+					"name": "Input",
+					"type": "stereo"
+				}
+			],
+			"on": true,
+			"outputs": [],
+			"title": "Speaker Out",
+			"type": "Speaker Out",
+			"x": 1339.0,
+			"y": 70.0
+		},
+		{
+			"id": 3739497787,
+			"inputs": [
+				{
+					"id": 2798327178,
+					"name": "MIDI",
+					"type": "midi"
+				}
+			],
+			"on": true,
+			"outputs": [],
+			"title": "MIDI Probe",
+			"type": "MIDI Probe",
+			"x": 372.0,
+			"y": 548.0
+		},
+		{
+			"id": 4110410065,
+			"inputs": [
+				{
+					"attenuation": 1.0,
+					"id": 2235087468,
+					"name": "Input",
+					"type": "mono"
+				}
+			],
+			"on": true,
+			"outputs": [],
+			"title": "Spectrum Analyzer",
+			"type": "Spectrum Analyzer",
+			"x": 968.0,
+			"y": 430.0
+		}
+	],
+	"metadata": {},
+	"wires": [
+		{
+			"from": 2098382906,
+			"id": 2600943465,
+			"to": 1336577720
+		},
+		{
+			"from": 1776611848,
+			"id": 2185072627,
+			"to": 248961618
+		},
+		{
+			"from": 608218665,
+			"id": 2711986256,
+			"to": 2798327178
+		},
+		{
+			"from": 1606956126,
+			"id": 626706648,
+			"to": 4267020127
+		},
+		{
+			"from": 608218665,
+			"id": 793815211,
+			"to": 2748814373
+		},
+		{
+			"from": 1606956126,
+			"id": 2323876648,
+			"to": 2235087468
+		}
+	]
+}

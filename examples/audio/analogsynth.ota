@@ -38,8 +38,8 @@
 					"type": "midi"
 				}
 			],
-			"mixerOsc1": 0.8399999737739563,
-			"mixerOsc2": 0.8399999737739563,
+			"mixerOsc1": 0.949999988079071,
+			"mixerOsc2": 1.0,
 			"mixerPink": 0.0,
 			"mixerWhite": 0.0,
 			"on": true,

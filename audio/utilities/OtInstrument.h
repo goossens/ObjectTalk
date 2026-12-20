@@ -24,9 +24,38 @@
 
 #include "OtUi.h"
 
-#include "OtAudioSettings.h"
 #include "OtAudioUtilities.h"
 #include "OtMidiMessage.h"
+
+
+//
+//	OtInstrumentVoice
+//
+
+template <typename T>
+struct OtInstrumentVoice : public T {
+	// constructor
+	virtual ~OtInstrumentVoice() {}
+
+	// called on note on event
+	virtual void onStart([[maybe_unused]] T::Parameters& parameters) {}
+
+	// get the next samples
+	virtual void getSamples(T::Parameters& parameters, OtAudioBuffer& buffer) = 0;
+
+	// support functions
+	virtual inline float getReleaseTime() { return 0.0f; }
+	virtual inline void setInputs() {}
+
+	// properties
+	bool gate = false;
+	int note;
+	int velocity;
+	float frequency;
+	float volume;
+	float endTime;
+	bool active = false;
+};
 
 
 //
@@ -42,9 +71,6 @@ public:
 		std::iota(nextVoice.begin(), nextVoice.end(), 0);
 	}
 
-	// configurable number of concurrent voices
-	static constexpr size_t numberOfVoices = 16;
-
 	// process MIDI messages
 	inline void processMidiMessage(OtMidiMessage message) {
 		if (message->isNoteOn()) {
@@ -58,17 +84,24 @@ public:
 		}
 	}
 
-	// get the next samples
+	// get the next samples from all active voices
 	inline void get(OtAudioBuffer& buffer) {
 		buffer.clear();
 
 		// add all active voices to output
-		auto parameters = T::getParameters();
+		auto parameters = this->getParameters();
 
 		for (auto& voice : voices) {
-			if (voice.isActive()) {
-				voice.get(parameters, voiceBuffer);
+			if (voice.active) {
+				voice.getSamples(parameters, voiceBuffer);
+				voiceBuffer.multiply(voice.volume);
 				buffer.mix(voiceBuffer);
+
+				// some housekeeping to catch voice that were still performing trailing ends
+				if (!voice.gate && static_cast<float>(SDL_GetTicks()) > voice.endTime) {
+					voice.active = false;
+					index.erase(voice.note);
+				}
 			}
 		}
 	}
@@ -102,7 +135,7 @@ public:
 		auto offset = ImVec2(voiceWidth + voiceGap, 0.0f);
 
 		for (auto& voice : voices) {
-			if (voice.isActive()) {
+			if (voice.active) {
 				drawList->AddRectFilled(topLeft, bottomRight, voiceColor);
 
 			} else {
@@ -119,6 +152,7 @@ public:
 
 private:
 	// properties
+	static constexpr size_t numberOfVoices = 16;
 	std::array<T, numberOfVoices> voices;
 	std::unordered_map<int, size_t> index;
 	std::list<size_t> nextVoice;
@@ -130,15 +164,14 @@ private:
 		auto openVoice = nextVoice.end();
 
 		for (auto i = nextVoice.begin(); i != nextVoice.end() && openVoice == nextVoice.end(); i++) {
-			if (voices[*i].isActive() && voices[*i].getNote() == note) {
+			if (voices[*i].active && voices[*i].note == note) {
 				openVoice = i;
-				voices[*openVoice].cancel();
 			}
 		}
 
 		// get next available voice (if required)
 		for (auto i = nextVoice.begin(); i != nextVoice.end() && openVoice == nextVoice.end(); i++) {
-			if (!voices[*i].isActive()) {
+			if (!voices[*i].active) {
 				openVoice = i;
 			}
 		}
@@ -146,7 +179,6 @@ private:
 		// if we ran out of voices, we steal the oldest voice
 		if (openVoice == nextVoice.end()) {
 			openVoice = nextVoice.begin();
-			voices[*openVoice].cancel();
 		}
 
 		// put voice at the end of the list and add index entry
@@ -154,88 +186,39 @@ private:
 		index[note] = *openVoice;
 
 		// turn voice on
-		voices[*openVoice].noteOn(note, velocity);
+		auto& voice = voices[*openVoice];
+		voice.gate = true;
+		voice.note = note;
+		voice.velocity = velocity;
+		voice.frequency = OtAudioUtilities::midiNoteToFrequency(note);
+		voice.volume = static_cast<float>(velocity) / 127.0f;
+		voice.active = true;
+
+		auto parameters = this->getParameters();
+		voice.onStart(parameters);
 	}
 
 	inline void noteOff(int note, [[maybe_unused]] int velocity) {
-		voices[index[note]].noteOff();
+		auto& voice = voices[index[note]];
+		auto releaseTime = voice.getReleaseTime() * 1000.0f;
+
+		if (releaseTime > 0.0f) {
+			voice.endTime = static_cast<float>(SDL_GetTicks()) + releaseTime;
+
+		} else {
+			voice.active = false;
+			voice.endTime = 0;
+			index.erase(voice.note);
+		}
+
+		voice.gate = false;
 	}
 
 	inline void AllNotesOff() {
 		for (auto& voice : voices) {
-			if (voice.isActive()) {
-				noteOff(voice.getNote(), 0);
+			if (voice.active) {
+				noteOff(voice.note, 0);
 			}
 		}
 	}
-};
-
-
-//
-//	OtInstrumentVoice
-//
-
-template <typename T>
-class OtInstrumentVoice : public T {
-public:
-	// constructor
-	virtual ~OtInstrumentVoice() {}
-
-	// voice state changes
-	inline void noteOn(int n, int v) {
-		gate = true;
-		note = n;
-		velocity = v;
-		frequency = OtAudioUtilities::midiNoteToFrequency(note);
-		active = true;
-	}
-
-	inline void noteOff() {
-		auto releaseTime = getReleaseTime() * 1000.0f;
-
-		if (releaseTime > 0.0f) {
-			endTime = static_cast<float>(SDL_GetTicks()) + releaseTime;
-
-		} else {
-			active = false;
-			endTime = 0;
-		}
-
-		gate = false;
-	}
-
-	inline void cancel() {
-		gate = false;
-		endTime = 0;
-		active = false;
-	}
-
-	// get status information
-	inline bool isActive() { return active; }
-	inline int getNote() { return note; }
-	inline int getVelocity() { return velocity; }
-
-	// get the next sample(s)
-	inline void get(T::Parameters& parameters, OtAudioBuffer& buffer) {
-		T::setParameters(parameters);
-		setInputs();
-		T::compute(static_cast<int>(buffer.getFrameCount()), nullptr, buffer.getChannels());
-
-		if (active && !gate && static_cast<float>(SDL_GetTicks()) > endTime) {
-			active = false;
-		}
-	}
-
-	// support functions
-	virtual inline float getReleaseTime() { return 0.0f; }
-	virtual inline void setInputs() {}
-
-protected:
-	// properties
-	bool gate = false;
-	float endTime;
-	int note;
-	int velocity;
-	float frequency;
-	bool active = false;
 };

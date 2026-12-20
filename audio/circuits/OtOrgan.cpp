@@ -16,6 +16,7 @@
 #include "OtAudioSettings.h"
 #include "OtAudioUi.h"
 #include "OtCircuitFactory.h"
+#include "OtFaustVoice.h"
 #include "OtInstrument.h"
 #include "OtOrgan.h"
 
@@ -24,8 +25,7 @@
 //	OtOrganVoice
 //
 
-class OtOrganVoice : public OtInstrumentVoice<OtOrgan> {
-public:
+struct OtOrganVoice : public OtFaustVoice<OtOrgan> {
 	// get the ADSR release time
 	inline float getReleaseTime() override { return getVcaRelease(); }
 

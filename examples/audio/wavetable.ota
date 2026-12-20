@@ -78,9 +78,9 @@
 				}
 			],
 			"shape": 0.0,
-			"title": "WaveTable",
-			"type": "WaveTable",
-			"waveTable": "assets/brass.wav",
+			"title": "Wave Table",
+			"type": "Wave Table",
+			"Wave Table": "assets/brass.wav",
 			"x": 410.0,
 			"y": 277.0
 		},

@@ -24,10 +24,10 @@
 
 
 //
-//	OtWaveTableOsc
+//	OtWaveTableCircuit
 //
 
-class OtWaveTableOsc : public OtCircuitClass {
+class OtWaveTableCircuit : public OtCircuitClass {
 public:
 	// configure circuit
 	inline void configure() override {
@@ -68,13 +68,13 @@ public:
 
 	// (de)serialize circuit
 	inline void customSerialize(nlohmann::json* data, std::string* basedir) override {
-		(*data)["waveTable"] = OtAssetSerialize(waveTableAsset.getPath(), basedir);
+		(*data)["Wave Table"] = OtAssetSerialize(waveTableAsset.getPath(), basedir);
 		(*data)["frequency"] = frequency;
 		(*data)["shape"] = shape;
 	}
 
 	inline void customDeserialize(nlohmann::json* data, std::string* basedir) override {
-		waveTableAsset = OtAssetDeserialize(data, "waveTable", basedir);
+		waveTableAsset = OtAssetDeserialize(data, "Wave Table", basedir);
 		frequency = data->value("frequency", 440.0f);
 		shape = data->value("shape", 440.0f);
 	}
@@ -121,7 +121,7 @@ public:
 		}
 	};
 
-	static constexpr const char* circuitName = "WaveTable";
+	static constexpr const char* circuitName = "Wave Table";
 	static constexpr OtCircuitClass::Category circuitCategory = OtCircuitClass::Category::generator;
 
 private:
@@ -139,4 +139,4 @@ private:
 	OtAudioBuffer shapeBuffer{1};
 };
 
-static OtCircuitFactoryRegistration<OtWaveTableOsc> registration;
+static OtCircuitFactoryRegistration<OtWaveTableCircuit> registration;

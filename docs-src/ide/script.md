@@ -1,12 +1,17 @@
-The ObjectTalk script editor provides a powerful syntax highlighting capability
+The script/text editor provides a powerful syntax highlighting capability
 modeled after a subset of Visual Studio Code. The editor has full undo capabilities
-and works with UTF-8 encoded text. The editor can launch ObjectTalk scripts and
+and works with UTF-8 encoded text. The ObjectTalk instance can launch ObjectTalk scripts and
 has a console for output and highlighting for errors. A visual debugger is also available.
 
 ### Additional Features
 
+- Has full undo/redo capabilities and supports native clipboard with UTF-8 encoded strings.
 - Has find/replace user interface and API with full undo/redo.
 - Find has options for whole word and/or case-sensitive searches.
+- Has support for word wrap.
+- Supports optional line folding like Visual Studio Code.
+- Folding has an optional auto-hide feature (just like Visual Studio Code) that hide the markers when the cursor is not over the marker or line number.
+- Provides optional autocomplete framework.
 - Has optional scrollbar minimap to render cursor, selection and marker locations.
 - Provides middle-mouse pan and scroll functions like CAD programs and browsers.
 - Provides auto completion for paired glyphs (\[, \{, \(, \", \') (can be turned on and off).
@@ -29,21 +34,20 @@ has a console for output and highlighting for errors. A visual debugger is also 
 	- If a keyboard has a left and right version of these modifiers, the meaning is not different.
 
 - Cursor Movements:
-	- Single left mouse click moves the cursor.
+	- Single left mouse click moves the current cursor and cancels additional cursors.
 	- Arrow keys move cursor left, right, up and down.
 	- PageUp and PageDown do what you expect.
 	- Ctrl-UpArrow and Ctrl-DownArrow move to the start/end of the document.
 	- Home and End keys move to the start/end of the line.
-	- Holding down the Shift key extends the current selection(s).
 	- Holding down the Alt key with the left or right arrow moves a whole word on MacOS.
 	- Holding down the Ctrl key with the left or right arrow moves a whole word on Linux and Windows.
 
 - Panning and Scrolling:
 	- The text scrolls automatically when you move the cursor through keyboard actions.
 	- Mouse actions that extend the selections also apply auto scrolling.
-	- The text in the editor can still be scrolled using those bars that were invented in the 1970's.
+	- The text in the editor can still be scrolled using those little bars that were invented in the 1970's.
 	- Devices with scroll wheels or those that simulated vertical and horizontal scroll wheels (like a touch pad, a mouse with a builtin touch pad or a pen) can also scroll the text. This is actually implemented in Dear ImGui (and used by the editor) and must be supported by your backend.
-	- The middle mouse button on a three-button mouse (or whatever is reported by your OS as a middle mouse button event) enters pan or scroll mode mode depending on the configuration. Pan mode is the default and you can switch this to Scroll mode by calling SetMiddleMouseScrollMode(). Calling SetMiddleMousePanMode() switches it back. The example application uses a menu option to toggle modes.
+	- The middle mouse button on a three-button mouse (or whatever is reported by your OS as a middle mouse button event) enters pan or scroll mode mode depending on the configuration. Pan mode is the default and you can switch this to Scroll mode by calling SetMiddleMouseScrollMode(). Calling SetMiddleMousePanMode() switches it back. The [example application](example/) uses a menu option to toggle modes.
 	- In pan mode, the text is grabbed and dragged as the cursor moves and as long as the middle mouse button is down.
 	- When you mouse approaches the edges of the editor window, it enters continuous panning mode and the further you move away form the window, the faster it pans.
 	- Panning as described above is typical in CAD or 3D type applications.
@@ -55,20 +59,26 @@ has a console for output and highlighting for errors. A visual debugger is also 
 - Cursors and Selections:
 	- Alt with single left mouse click creates a new cursor on MacOS.
 	- Ctrl with single left mouse click creates a new cursor on Linux and Windows.
-	- Ctrl-A select all text.
-	- Ctrl-D creates a new cursor and selects the next instance of the current selection.
+	- Ctrl-A selects all text.
+	- Ctrl-D creates a new cursor for the next instance of the current cursor's text.
+	- Ctrl-Alt-D creates a new cursor for the next full word instance of the current cursor's text.
+	- Ctrl-Alt-L also creates a new cursor for the next full word instance of the current cursor's text (for MacOS users as Ctrl-Alt-D toggles dock visibility).
+	- Shift-Ctrl-D creates a new cursor for each instance of the current cursor's text.
+	- Shift-Ctrl-Alt-D creates a new cursor for each full word instance of the current cursor's text.
 	- Double left mouse clicks on a curly bracket select the content of the relevant block and replaces all previous cursors.
 	- Shift + Double left mouse clicks on a curly bracket select the content of the relevant block including the brackets and replaces all previous cursors.
 	- Double left mouse clicks not on a bracket or parenthesis, select a word. Adding Shift extends current selection.
 	- Triple left mouse clicks select a line. Adding Shift extends current selection.
 	- Dragging mouse with left mouse button selects text. Shift extends current selection.
-	- Alt-Shift-RightArrow (on MacOS) and Ctrl-Shift-RightArrow (on Linux and Windows) grows all selections to outer blocks. First just the content of the block, than including the curly brackets. Continuously hitting the key combination keeps growing the selections.
-	- Alt-Shift-LeftArrow (on MacOS) and Ctrl-Shift-LeftArrow (on Linux and Windows) shrinks all selections to inner blocks. First including the curly brackets, that just the content of the block. Continuously hitting the key combination keeps shrinking the selections.
+	- Shift + Alt + dragging mouse with left mouse button selects a column of text.
+	- Super-Shift-RightArrow (on MacOS) and Alt-Shift-RightArrow (on Linux and Windows) grows all selections. First the current word, than just the content of a bracketed block, than including the  brackets. Continuously hitting the key combination keeps growing the selections.
+	- Super-Shift-LeftArrow (on MacOS) and Alt-Shift-LeftArrow (on Linux and Windows) shrinks all selections. First the bracketed block, that just the content of the block. Continuously hitting the key combination keeps shrinking the selections.
 	- Left mouse clicking or dragging over line numbers select line(s).
+	- Left mouse clicking on minimap sets the cursor the the selected position and cancels additional cursors.
 	- When multiple cursors are active, hitting the ESC key cancels them.
 
 - Clipboard Operations:
-	- Ctrl-X or Shift-Delete cuts selected text or current line if no selection.
+	- Ctrl-X cuts selected text or current line if no selection.
 	- Ctrl-C or Ctrl-Insert copies selected text or current line if no selection.
 	- Ctrl-V or Shift-Insert pastes clipboard content.
 	- Ctrl-Z undoes the last action.
@@ -79,30 +89,35 @@ has a console for output and highlighting for errors. A visual debugger is also 
 	- Ctrl-Shift-Enter adds line above.
 
 - Delete Text:
-	- Backspace deletes character to the left of cursor or deletes selection(s).
-	- Delete deletes character to the right of cursor or deletes selection(s).
+	- (shift-)Backspace key deletes glyph to the left of cursor or deletes selection(s).
+	- (shift-)Delete key deletes glyph to the right of cursor or deletes selection(s).
+	- Ctrl-Backspace (Alt-Backspace on MacOS) deletes the word to left of the cursor.
+	- Ctrl-Delete (Alt-Delete on MacOS) deletes the word to right of the cursor.
 	- Ctrl-Shift-K deletes all selected lines.
 
 - Text Manipulation:
 	- Ctrl-] indents current line or current lines.
 	- Ctrl-[ de-indents current line or current lines.
 	- Tab with selection indents current line or current lines.
-	- Ctrl-UpArrow moves current or all selected lines up.
-	- Ctrl-DownArrow moves current or all selected lines down.
-	- Ctrl-/ toggles comments if language with single line comments is specified.
+	- Shift-Tab de-indents current line or current lines.
+	- Alt-UpArrow moves current or all selected lines up.
+	- Alt-DownArrow moves current or all selected lines down.
+	- Ctrl-/ or Ctrl-L toggle line comments for current or selected lines if language with single line comments is specified.
 
 - Find & Replace:
-	- Ctrl-f opens the find and replace window.
-	- Shift-Ctrl-f finds all instances and makes them separate cursors.
-	- Ctrl-g finds next instance of search text.
-	- If text is selected when Ctrl-f is hit, the selected text is used as the search term if the start and end are on the same line.
-	- Else if the cursor is over a word when Ctrl-f is hit, that word is used as the search term.
+	- Ctrl-F opens the find and replace window.
+	- If text is selected when Ctrl-F is hit, the selected text is used as the search term if the start and end are on the same line. Else if the cursor is in a word when Ctrl-F is hit, that word is used as the search term.
 	- In all other cases, the previous search term is used.
 	- When the search and replace window is visible, hitting the ESC button closes it.
+	- Shift-Ctrl-F finds all instances and makes them separate cursors.
+	- Ctrl-G finds the next instance of the search term.
+	- When the find and replace window is disabled (see SetFindReplaceEnabled), these shortcuts are left to the application.
 
-- Font Size:
-	- Ctrl-plus increases the font size.
-	- Ctrl-minus decreases the font size.
+- AutoComplete:
+	- Once configured, Ctrl-space (or custom key combination(s)) triggers a manual autocomplete (even on MacOS as Cmd-space globally triggers Spotlight searching on that platform).
+	- Typing also triggers autocomplete (based on context).
+	- You can configure which triggers you want (the default is for both manual and automatic (by just typing) to be active).
+	- AutoComplete does not work when multiple cursors are active.
 
 - Other:
 	- Insert key toggles between insert (default) and overwrite modes.

@@ -14,8 +14,12 @@ a macro or sub-function somewhere else.
 or route them to computer peripherals.
 - **Generator Circuits** - These circuits generate signals based
 on provided parameters.
+- **Instruments** - These circuits implement polyphonic instruments
+that convert a Midi stream into a sound.
 - **Processor Circuits** - These circuits process one or more signals
 and generate a new signal (e.g. amps, filters, mixers).
+- **Amps** - These circuits implement parts of a (guitar) amp like
+the preamp, equalizer, power amp and speaker simulation.
 - **Effect Circuits** - These circuits apply an effect to a signal
 (e.g. echo, distortion).
 - **Equalizer Circuits** - These circuits implements different equalizer

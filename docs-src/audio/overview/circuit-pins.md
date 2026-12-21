@@ -7,6 +7,6 @@ signal types used by pins:
 
 - **Mono Pins** - carry a mono audio signal.
 - **Stereo Pins** - carry a stereo audio signal.
-- **Control Pins** - carry a control signal with a value between 0.o0 and 1.0 (analogous to control voltages in modular synths).
-- **Frequency Pins** - carry a frequency specification a a stream of number in Hertz.
+- **Control Pins** - carry a control signal with a value between 0.0 and 1.0 (analogous to control voltages in modular synths).
+- **Frequency Pins** - carry a frequency specification a a stream of numbers in Hertz.
 - **MIDI Pins** - carry a stream of MIDI messages.

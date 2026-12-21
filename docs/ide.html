@@ -172,7 +172,6 @@
             <li><a class="page-scroll" href="#nodes">Nodes Editor</a></li>
             <li><a class="page-scroll" href="#scenes">Scenes Editor</a></li>
             <li><a class="page-scroll" href="#audio">Audio Editor</a></li>
-            <li><a class="page-scroll" href="#text">Text Editor</a></li>
           </ul>
         </div>
         <div class="col mh-100 overflow-auto py-2 manual-content">
@@ -186,23 +185,35 @@
             <h2>General Features</h2>
           </div>
           <div id="script">
-            <h1 class="pb-2">Script Editor</h1>
+            <h1 class="pb-2">Script/Text Editor</h1>
             <p>
-              The ObjectTalk script editor provides a powerful syntax
-              highlighting capability modeled after a subset of Visual Studio
-              Code. The editor has full undo capabilities and works with UTF-8
-              encoded text. The editor can launch ObjectTalk scripts and has a
-              console for output and highlighting for errors. A visual debugger
-              is also available.
+              The script/text editor provides a powerful syntax highlighting
+              capability modeled after a subset of Visual Studio Code. The
+              editor has full undo capabilities and works with UTF-8 encoded
+              text. The ObjectTalk instance can launch ObjectTalk scripts and
+              has a console for output and highlighting for errors. A visual
+              debugger is also available.
             </p>
             <h3>Additional Features</h3>
             <ul>
+              <li>
+                Has full undo/redo capabilities and supports native clipboard
+                with UTF-8 encoded strings.
+              </li>
               <li>
                 Has find/replace user interface and API with full undo/redo.
               </li>
               <li>
                 Find has options for whole word and/or case-sensitive searches.
               </li>
+              <li>Has support for word wrap.</li>
+              <li>Supports optional line folding like Visual Studio Code.</li>
+              <li>
+                Folding has an optional auto-hide feature (just like Visual
+                Studio Code) that hide the markers when the cursor is not over
+                the marker or line number.
+              </li>
+              <li>Provides optional autocomplete framework.</li>
               <li>
                 Has optional scrollbar minimap to render cursor, selection and
                 marker locations.
@@ -266,7 +277,10 @@
               <li>
                 <p>Cursor Movements:</p>
                 <ul>
-                  <li>Single left mouse click moves the cursor.</li>
+                  <li>
+                    Single left mouse click moves the current cursor and cancels
+                    additional cursors.
+                  </li>
                   <li>Arrow keys move cursor left, right, up and down.</li>
                   <li>PageUp and PageDown do what you expect.</li>
                   <li>
@@ -274,9 +288,6 @@
                     document.
                   </li>
                   <li>Home and End keys move to the start/end of the line.</li>
-                  <li>
-                    Holding down the Shift key extends the current selection(s).
-                  </li>
                   <li>
                     Holding down the Alt key with the left or right arrow moves
                     a whole word on MacOS.
@@ -300,7 +311,7 @@
                   </li>
                   <li>
                     The text in the editor can still be scrolled using those
-                    bars that were invented in the 1970's.
+                    little bars that were invented in the 1970's.
                   </li>
                   <li>
                     Devices with scroll wheels or those that simulated vertical
@@ -316,7 +327,8 @@
                     configuration. Pan mode is the default and you can switch
                     this to Scroll mode by calling SetMiddleMouseScrollMode().
                     Calling SetMiddleMousePanMode() switches it back. The
-                    example application uses a menu option to toggle modes.
+                    <a href="example/">example application</a> uses a menu
+                    option to toggle modes.
                   </li>
                   <li>
                     In pan mode, the text is grabbed and dragged as the cursor
@@ -361,10 +373,27 @@
                     Ctrl with single left mouse click creates a new cursor on
                     Linux and Windows.
                   </li>
-                  <li>Ctrl-A select all text.</li>
+                  <li>Ctrl-A selects all text.</li>
                   <li>
-                    Ctrl-D creates a new cursor and selects the next instance of
-                    the current selection.
+                    Ctrl-D creates a new cursor for the next instance of the
+                    current cursor's text.
+                  </li>
+                  <li>
+                    Ctrl-Alt-D creates a new cursor for the next full word
+                    instance of the current cursor's text.
+                  </li>
+                  <li>
+                    Ctrl-Alt-L also creates a new cursor for the next full word
+                    instance of the current cursor's text (for MacOS users as
+                    Ctrl-Alt-D toggles dock visibility).
+                  </li>
+                  <li>
+                    Shift-Ctrl-D creates a new cursor for each instance of the
+                    current cursor's text.
+                  </li>
+                  <li>
+                    Shift-Ctrl-Alt-D creates a new cursor for each full word
+                    instance of the current cursor's text.
                   </li>
                   <li>
                     Double left mouse clicks on a curly bracket select the
@@ -389,22 +418,30 @@
                     extends current selection.
                   </li>
                   <li>
-                    Alt-Shift-RightArrow (on MacOS) and Ctrl-Shift-RightArrow
-                    (on Linux and Windows) grows all selections to outer blocks.
-                    First just the content of the block, than including the
-                    curly brackets. Continuously hitting the key combination
-                    keeps growing the selections.
+                    Shift + Alt + dragging mouse with left mouse button selects
+                    a column of text.
                   </li>
                   <li>
-                    Alt-Shift-LeftArrow (on MacOS) and Ctrl-Shift-LeftArrow (on
-                    Linux and Windows) shrinks all selections to inner blocks.
-                    First including the curly brackets, that just the content of
-                    the block. Continuously hitting the key combination keeps
-                    shrinking the selections.
+                    Super-Shift-RightArrow (on MacOS) and Alt-Shift-RightArrow
+                    (on Linux and Windows) grows all selections. First the
+                    current word, than just the content of a bracketed block,
+                    than including the brackets. Continuously hitting the key
+                    combination keeps growing the selections.
+                  </li>
+                  <li>
+                    Super-Shift-LeftArrow (on MacOS) and Alt-Shift-LeftArrow (on
+                    Linux and Windows) shrinks all selections. First the
+                    bracketed block, that just the content of the block.
+                    Continuously hitting the key combination keeps shrinking the
+                    selections.
                   </li>
                   <li>
                     Left mouse clicking or dragging over line numbers select
                     line(s).
+                  </li>
+                  <li>
+                    Left mouse clicking on minimap sets the cursor the the
+                    selected position and cancels additional cursors.
                   </li>
                   <li>
                     When multiple cursors are active, hitting the ESC key
@@ -416,8 +453,7 @@
                 <p>Clipboard Operations:</p>
                 <ul>
                   <li>
-                    Ctrl-X or Shift-Delete cuts selected text or current line if
-                    no selection.
+                    Ctrl-X cuts selected text or current line if no selection.
                   </li>
                   <li>
                     Ctrl-C or Ctrl-Insert copies selected text or current line
@@ -439,12 +475,20 @@
                 <p>Delete Text:</p>
                 <ul>
                   <li>
-                    Backspace deletes character to the left of cursor or deletes
-                    selection(s).
+                    (shift-)Backspace key deletes glyph to the left of cursor or
+                    deletes selection(s).
                   </li>
                   <li>
-                    Delete deletes character to the right of cursor or deletes
-                    selection(s).
+                    (shift-)Delete key deletes glyph to the right of cursor or
+                    deletes selection(s).
+                  </li>
+                  <li>
+                    Ctrl-Backspace (Alt-Backspace on MacOS) deletes the word to
+                    left of the cursor.
+                  </li>
+                  <li>
+                    Ctrl-Delete (Alt-Delete on MacOS) deletes the word to right
+                    of the cursor.
                   </li>
                   <li>Ctrl-Shift-K deletes all selected lines.</li>
                 </ul>
@@ -457,46 +501,62 @@
                   <li>
                     Tab with selection indents current line or current lines.
                   </li>
-                  <li>Ctrl-UpArrow moves current or all selected lines up.</li>
+                  <li>Shift-Tab de-indents current line or current lines.</li>
+                  <li>Alt-UpArrow moves current or all selected lines up.</li>
                   <li>
-                    Ctrl-DownArrow moves current or all selected lines down.
+                    Alt-DownArrow moves current or all selected lines down.
                   </li>
                   <li>
-                    Ctrl-/ toggles comments if language with single line
-                    comments is specified.
+                    Ctrl-/ or Ctrl-L toggle line comments for current or
+                    selected lines if language with single line comments is
+                    specified.
                   </li>
                 </ul>
               </li>
               <li>
                 <p>Find &amp; Replace:</p>
                 <ul>
-                  <li>Ctrl-f opens the find and replace window.</li>
+                  <li>Ctrl-F opens the find and replace window.</li>
                   <li>
-                    Shift-Ctrl-f finds all instances and makes them separate
-                    cursors.
-                  </li>
-                  <li>Ctrl-g finds next instance of search text.</li>
-                  <li>
-                    If text is selected when Ctrl-f is hit, the selected text is
+                    If text is selected when Ctrl-F is hit, the selected text is
                     used as the search term if the start and end are on the same
-                    line.
-                  </li>
-                  <li>
-                    Else if the cursor is over a word when Ctrl-f is hit, that
-                    word is used as the search term.
+                    line. Else if the cursor is in a word when Ctrl-F is hit,
+                    that word is used as the search term.
                   </li>
                   <li>In all other cases, the previous search term is used.</li>
                   <li>
                     When the search and replace window is visible, hitting the
                     ESC button closes it.
                   </li>
+                  <li>
+                    Shift-Ctrl-F finds all instances and makes them separate
+                    cursors.
+                  </li>
+                  <li>Ctrl-G finds the next instance of the search term.</li>
+                  <li>
+                    When the find and replace window is disabled (see
+                    SetFindReplaceEnabled), these shortcuts are left to the
+                    application.
+                  </li>
                 </ul>
               </li>
               <li>
-                <p>Font Size:</p>
+                <p>AutoComplete:</p>
                 <ul>
-                  <li>Ctrl-plus increases the font size.</li>
-                  <li>Ctrl-minus decreases the font size.</li>
+                  <li>
+                    Once configured, Ctrl-space (or custom key combination(s))
+                    triggers a manual autocomplete (even on MacOS as Cmd-space
+                    globally triggers Spotlight searching on that platform).
+                  </li>
+                  <li>Typing also triggers autocomplete (based on context).</li>
+                  <li>
+                    You can configure which triggers you want (the default is
+                    for both manual and automatic (by just typing) to be
+                    active).
+                  </li>
+                  <li>
+                    AutoComplete does not work when multiple cursors are active.
+                  </li>
                 </ul>
               </li>
               <li>
@@ -520,10 +580,6 @@
           </div>
           <div id="audio">
             <h1 class="pb-2">Audio Editor</h1>
-            <p>TBD</p>
-          </div>
-          <div id="text">
-            <h1 class="pb-2">Text Editor</h1>
             <p>TBD</p>
           </div>
         </div>

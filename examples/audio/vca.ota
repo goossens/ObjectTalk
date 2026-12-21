@@ -139,8 +139,8 @@
 				}
 			],
 			"outputs": [],
-			"title": "Speaker Out",
-			"type": "Speaker Out",
+			"title": "Audio Out",
+			"type": "Audio Out",
 			"x": 1276.0,
 			"y": 30.0
 		},

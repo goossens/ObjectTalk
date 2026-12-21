@@ -53,7 +53,7 @@
 					"type": "mono"
 				}
 			],
-			"middle": 0.41999998688697815,
+			"middle": 0.5600000023841858,
 			"on": true,
 			"outputs": [
 				{
@@ -64,7 +64,7 @@
 			],
 			"title": "Tone Stack",
 			"tonestackType": 4,
-			"treble": 0.38999998569488525,
+			"treble": 0.7699999809265137,
 			"type": "Tone Stack",
 			"x": 274.0,
 			"y": 246.0
@@ -87,16 +87,16 @@
 					"type": "mono"
 				}
 			],
-			"presence": -0.30000001192092896,
+			"presence": 5.0,
 			"title": "Tube Power Amp",
-			"tube": 2,
+			"tube": 3,
 			"type": "Tube Power Amp",
 			"volume": 0.8999999761581421,
 			"x": 274.0,
 			"y": 4.0
 		},
 		{
-			"cabinet": 6,
+			"cabinet": 10,
 			"id": 78874262,
 			"inputs": [
 				{
@@ -179,8 +179,8 @@
 			],
 			"on": true,
 			"outputs": [],
-			"title": "Speaker Out",
-			"type": "Speaker Out",
+			"title": "Audio Out",
+			"type": "Audio Out",
 			"x": 1461.0,
 			"y": 4.0
 		},

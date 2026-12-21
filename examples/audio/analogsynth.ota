@@ -38,7 +38,7 @@
 					"type": "midi"
 				}
 			],
-			"mixerOsc1": 0.949999988079071,
+			"mixerOsc1": 1.0,
 			"mixerOsc2": 1.0,
 			"mixerPink": 0.0,
 			"mixerWhite": 0.0,
@@ -57,7 +57,7 @@
 			"vcaGate": 0.0,
 			"vcaRelease": 0.10499999672174454,
 			"vcaSustain": 0.800000011920929,
-			"vcaVolume": 2.0,
+			"vcaVolume": 1.659999966621399,
 			"vcfAttack": 0.024000000208616257,
 			"vcfCutoff": 4968.0,
 			"vcfDecay": 0.019999999552965164,
@@ -207,8 +207,8 @@
 			],
 			"on": true,
 			"outputs": [],
-			"title": "Speaker Out",
-			"type": "Speaker Out",
+			"title": "Audio Out",
+			"type": "Audio Out",
 			"x": 1072.0,
 			"y": 148.0
 		},

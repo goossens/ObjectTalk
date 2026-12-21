@@ -41,7 +41,7 @@ volume1 = mixerGroup(hslider("[11]Osc1[style:knob]", 0, 0, 1, 0.01));
 volume2 = mixerGroup(hslider("[12]Osc2[style:knob]", 0, 0, 1, 0.01));
 white = mixerGroup(hslider("[13]White[style:knob]", 0, 0, 1, 0.01));
 pink = mixerGroup(hslider("[14]Pink[style:knob]", 0, 0, 1, 0.01) * 4);
-mixer(s1, s2, s3, s4) = ((s1 * volume1) + (s2 * volume2) + (s3 * white) + (s4 * pink)) / 4;
+mixer(s1, s2, s3, s4) = ((s1 * volume1) + (s2 * volume2) + (s3 * white) + (s4 * pink));
 
 vcfGroup(x) = hgroup("[20]Vcf", x);
 cutoff = vcfGroup(vslider("[21]Cutoff[style:knob][format: %.0fhz]", 800, 80, 8000, 0.1)) : si.smoo;

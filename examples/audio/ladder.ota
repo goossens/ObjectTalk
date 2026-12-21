@@ -5,6 +5,7 @@
 			"inputs": [],
 			"midiFile": "",
 			"midiSource": 0,
+			"on": true,
 			"outputs": [
 				{
 					"id": 4211778435,
@@ -22,6 +23,7 @@
 					"type": "control"
 				}
 			],
+			"portName": "",
 			"title": "MIDI Input",
 			"type": "MIDI Input",
 			"x": 16.0,
@@ -38,6 +40,7 @@
 					"type": "frequency"
 				}
 			],
+			"on": true,
 			"outputs": [
 				{
 					"attenuation": 1.0,
@@ -49,13 +52,14 @@
 			"title": "VCO",
 			"type": "VCO",
 			"waveForm": 3.0,
-			"x": 367.0,
+			"x": 366.0,
 			"y": 42.0
 		},
 		{
 			"frequency": 1.0,
 			"id": 2552338658,
 			"inputs": [],
+			"on": true,
 			"outputs": [
 				{
 					"id": 2771681546,
@@ -66,8 +70,8 @@
 			"title": "LFO",
 			"type": "LFO",
 			"waveForm": 1.0,
-			"x": 682.0,
-			"y": 422.0
+			"x": 691.0,
+			"y": 576.0
 		},
 		{
 			"attack": 0.03400000184774399,
@@ -80,6 +84,7 @@
 					"type": "control"
 				}
 			],
+			"on": true,
 			"outputs": [
 				{
 					"id": 3585982669,
@@ -91,8 +96,8 @@
 			"sustain": 0.800000011920929,
 			"title": "Envelope",
 			"type": "Envelope",
-			"x": 367.0,
-			"y": 376.0
+			"x": 366.0,
+			"y": 174.0
 		},
 		{
 			"id": 4276087513,
@@ -109,6 +114,7 @@
 					"type": "control"
 				}
 			],
+			"on": true,
 			"outputs": [
 				{
 					"attenuation": 1.0,
@@ -123,7 +129,33 @@
 			"y": 42.0
 		},
 		{
-			"freq": 1800.0,
+			"attack": 3.503000020980835,
+			"decay": 0.0020000000949949026,
+			"id": 3464266387,
+			"inputs": [
+				{
+					"id": 3478853353,
+					"name": "Trigger",
+					"type": "control"
+				}
+			],
+			"on": true,
+			"outputs": [
+				{
+					"id": 845221808,
+					"name": "Output",
+					"type": "control"
+				}
+			],
+			"release": 2.4059998989105225,
+			"sustain": 1.0,
+			"title": "Envelope",
+			"type": "Envelope",
+			"x": 366.0,
+			"y": 481.0
+		},
+		{
+			"cutoff": 895.0,
 			"id": 2444562142,
 			"inputs": [
 				{
@@ -138,18 +170,19 @@
 					"type": "control"
 				},
 				{
-					"attenuation": 1.0,
+					"attenuation": 1.6399999856948853,
 					"id": 3820959156,
 					"name": "Mod 2",
 					"type": "control"
 				},
 				{
-					"attenuation": 1.0,
+					"attenuation": 0.6399999856948853,
 					"id": 4116510409,
 					"name": "Mod 3",
 					"type": "control"
 				}
 			],
+			"on": true,
 			"outputs": [
 				{
 					"id": 2625073430,
@@ -157,11 +190,11 @@
 					"type": "mono"
 				}
 			],
-			"res": 0.699999988079071,
+			"resonance": 0.5,
 			"title": "Ladder",
 			"type": "Ladder",
-			"x": 935.0,
-			"y": 42.0
+			"x": 936.0,
+			"y": 183.0
 		},
 		{
 			"id": 19126836,
@@ -173,6 +206,7 @@
 				}
 			],
 			"leftDelayTime": 0.0,
+			"on": true,
 			"outputs": [
 				{
 					"id": 3199169865,
@@ -184,8 +218,8 @@
 			"rightDelayTime": 0.0,
 			"title": "Mono to Stereo",
 			"type": "Mono to Stereo",
-			"x": 1140.0,
-			"y": 42.0
+			"x": 1136.0,
+			"y": 49.0
 		},
 		{
 			"id": 3564521070,
@@ -196,11 +230,12 @@
 					"type": "stereo"
 				}
 			],
+			"on": true,
 			"outputs": [],
-			"title": "Speaker Out",
-			"type": "Speaker Out",
+			"title": "Audio Out",
+			"type": "Audio Out",
 			"x": 1422.0,
-			"y": 42.0
+			"y": 49.0
 		}
 	],
 	"metadata": {},
@@ -241,14 +276,19 @@
 			"to": 2136531079
 		},
 		{
-			"from": 3585982669,
-			"id": 1257383794,
-			"to": 3820959156
-		},
-		{
 			"from": 4066359894,
 			"id": 1330157948,
 			"to": 4021394996
+		},
+		{
+			"from": 2913129548,
+			"id": 3866376342,
+			"to": 3478853353
+		},
+		{
+			"from": 845221808,
+			"id": 3436560596,
+			"to": 3820959156
 		}
 	]
 }

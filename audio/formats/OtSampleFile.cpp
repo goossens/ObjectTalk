@@ -80,7 +80,7 @@ void OtSampleFile::load(const std::string& path) {
 //
 
 float OtSampleFile::get(float offset) {
-	if (offset >= static_cast<float>(samples->getSampleCount())) {
+	if (offset >= static_cast<float>(samples->getSampleCount() - 1)) {
 		return 0.0f;
 
 	} else {

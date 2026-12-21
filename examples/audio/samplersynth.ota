@@ -41,7 +41,7 @@
 			"on": true,
 			"outputs": [
 				{
-					"attenuation": 1.0,
+					"attenuation": 3.819999933242798,
 					"id": 1606956126,
 					"name": "Output",
 					"type": "mono"
@@ -115,8 +115,8 @@
 			],
 			"on": true,
 			"outputs": [],
-			"title": "Speaker Out",
-			"type": "Speaker Out",
+			"title": "Audio Out",
+			"type": "Audio Out",
 			"x": 1339.0,
 			"y": 70.0
 		},

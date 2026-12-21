@@ -13,17 +13,17 @@
 
 
 //
-//	OtSpeakerOut
+//	OtAudioOut
 //
 
-class OtSpeakerOut : public OtCircuitClass {
+class OtAudioOut : public OtCircuitClass {
 public:
 	// configure circuit
 	inline void configure() override {
 		input = addInputPin("Input", OtCircuitPinClass::Type::stereo);
 	}
 
-	static constexpr const char* circuitName = "Speaker Out";
+	static constexpr const char* circuitName = "Audio Out";
 	static constexpr OtCircuitClass::Category circuitCategory = OtCircuitClass::Category::output;
 
 private:
@@ -31,4 +31,4 @@ private:
 	OtCircuitPin input;
 };
 
-static OtCircuitFactoryRegistration<OtSpeakerOut> registration;
+static OtCircuitFactoryRegistration<OtAudioOut> registration;

@@ -49,7 +49,13 @@ public:
 
 		static constexpr int tickCount = sizeof(ticks) / sizeof(*ticks);
 
+		float newCustomW;
+		float newCustomH;
+
 		if (input->isSourceConnected()) {
+			newCustomW = getSpectrumWidth();
+			newCustomH = getSpectrumHeight() + ImGui::GetStyle().ItemSpacing.y;
+
 			ImPlot::PushStyleColor(ImPlotCol_AxisText, ImVec4(0.6f, 0.6f, 0.6f, 1.0f));
 
 			if (ImPlot::BeginPlot("##Spectrum", ImVec2(itemWidth, getSpectrumHeight()), ImPlotFlags_CanvasOnly | ImPlotFlags_NoInputs)) {
@@ -82,7 +88,7 @@ public:
 				ImGui::PushFont(nullptr, ImGui::GetTextLineHeight() - 4.0f);
 				float freqBinSize = OtAudioSettings::sampleRate / N;
 				ImPlot::SetupAxisScale(ImAxis_X1, ImPlotScale_Log10);
-				ImPlot::SetupAxisLimits(ImAxis_X1, freqBinSize, OtAudioSettings::sampleRate / 2.0, ImGuiCond_Always);
+				ImPlot::SetupAxisLimits(ImAxis_X1, freqBinSize, OtAudioSettings::nyquist, ImGuiCond_Always);
 				ImPlot::SetupAxisTicks(ImAxis_X1, ticks, tickCount, tickLabels);
 				ImPlot::SetupAxis(ImAxis_Y1, nullptr, ImPlotAxisFlags_NoTickLabels);
 				ImPlot::SetupAxisLimits(ImAxis_Y1, -60.0, 0.0, ImGuiCond_Always);
@@ -97,7 +103,15 @@ public:
 			ImPlot::PopStyleColor();
 
 		} else {
+			newCustomW = getSpectrumWidth();
+			newCustomH = ImGui::GetFrameHeight();
 			OtUi::text("No input signal");
+		}
+
+		if (newCustomW != customW || newCustomH != customH) {
+			customW = newCustomW;
+			customH = newCustomH;
+			needsSizing = true;
 		}
 
 		return false;
@@ -114,22 +128,11 @@ public:
 	// process samples
 	inline void execute() override {
 		if (input->isSourceConnected()) {
-			customW = getSpectrumWidth();
-			customH = getSpectrumHeight() + ImGui::GetStyle().ItemSpacing.y;
-
 			// add input signal to data buffer
-			in = input->getAudioBuffer();
-			in.multiply(input->attenuation);
-
+			in.multiply(input->getAudioBuffer(), input->attenuation);
 			std::lock_guard<std::mutex> guard(mutex);
 			data.insert(in);
-
-		} else {
-			customW = getSpectrumWidth();
-			customH = ImGui::GetFrameHeight();
 		}
-
-		needsSizing = true;
 	}
 
 	static constexpr const char* circuitName = "Spectrum Analyzer";

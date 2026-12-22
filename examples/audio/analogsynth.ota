@@ -226,8 +226,8 @@
 			"outputs": [],
 			"title": "Spectrum Analyzer",
 			"type": "Spectrum Analyzer",
-			"x": 1075.0,
-			"y": 486.0
+			"x": 1085.0,
+			"y": 345.0
 		},
 		{
 			"id": 1536228948,
@@ -242,8 +242,25 @@
 			"outputs": [],
 			"title": "dBFS",
 			"type": "Vu Meter",
-			"x": 1219.0,
-			"y": 148.0
+			"x": 1222.0,
+			"y": 18.0
+		},
+		{
+			"id": 653802569,
+			"inputs": [
+				{
+					"attenuation": 4.0,
+					"id": 1620462534,
+					"name": "Input",
+					"type": "mono"
+				}
+			],
+			"on": true,
+			"outputs": [],
+			"title": "Spectrogram",
+			"type": "Spectrogram",
+			"x": 1086.0,
+			"y": 587.0
 		}
 	],
 	"metadata": {},
@@ -292,6 +309,11 @@
 			"from": 2380854781,
 			"id": 2067444759,
 			"to": 2823322911
+		},
+		{
+			"from": 2503869085,
+			"id": 2264418736,
+			"to": 1620462534
 		}
 	]
 }

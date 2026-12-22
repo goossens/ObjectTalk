@@ -96,6 +96,16 @@ public:
 		}
 	}
 
+	//  scale the audio data by the given factor
+	inline void multiply(OtAudioBuffer& other, float factor) {
+		OtAssert(channels == other.channels);
+		OtAssert(layout == other.layout);
+		OtAssert(frames == other.frames);
+
+		for (size_t i = 0; i < size(); i++) {
+			buffer[i] = other[i] * factor;
+		}
+	}
 	//  scale the audio data by the given factors
 	inline void multiply(OtAudioBuffer& factors) {
 		OtAssert(channels == factors.channels);

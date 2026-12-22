@@ -56,12 +56,16 @@ public:
 	inline void setAddressing(Addressing addressing) {
 		requestedAddressingX = addressing;
 		requestedAddressingY = addressing;
+		requestedAddressingW = addressing;
 	}
 
 	inline void setAddressingX(Addressing addressing) { requestedAddressingX = addressing; }
 	inline void setAddressingY(Addressing addressing) { requestedAddressingY = addressing; }
+	inline void setAddressingW(Addressing addressing) { requestedAddressingW = addressing; }
+
 	inline Addressing getAddressingX() { return requestedAddressingX; };
 	inline Addressing getAddressingY() { return requestedAddressingY; };
+	inline Addressing getAddressingW() { return requestedAddressingW; };
 
 	inline void setMinMaxLod(float mnLod, float mxLod) { minLod = mnLod; maxLod = mxLod; }
 	inline float getMinLod() { return minLod; }
@@ -76,8 +80,10 @@ private:
 	Filter currentFilter = Filter::none;
 	Addressing requestedAddressingX = Addressing::repeat;
 	Addressing requestedAddressingY = Addressing::repeat;
+	Addressing requestedAddressingW = Addressing::repeat;
 	Addressing currentAddressingX = Addressing::none;
 	Addressing currentAddressingY = Addressing::none;
+	Addressing currentAddressingW = Addressing::none;
 	float minLod = 0;
 	float maxLod = 0;
 

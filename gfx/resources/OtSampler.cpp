@@ -25,8 +25,10 @@ void OtSampler::clear() {
 	currentFilter = Filter::none;
 	requestedAddressingX = Addressing::repeat;
 	requestedAddressingY = Addressing::repeat;
+	requestedAddressingW = Addressing::repeat;
 	currentAddressingX = Addressing::none;
 	currentAddressingY = Addressing::none;
+	currentAddressingW = Addressing::none;
 }
 
 
@@ -52,7 +54,12 @@ void OtSampler::assign(SDL_GPUSampler* newSampler) {
 //
 
 SDL_GPUSampler* OtSampler::getSampler() {
-	if (!sampler || requestedFilter != currentFilter || requestedAddressingX != currentAddressingX || requestedAddressingY != currentAddressingY) {
+	if (!sampler ||
+		requestedFilter != currentFilter ||
+		requestedAddressingX != currentAddressingX ||
+		requestedAddressingY != currentAddressingY ||
+		requestedAddressingW != currentAddressingW) {
+
 		if (requestedFilter == Filter::none) {
 			OtLogFatal("Invalid filter type for sampler");
 		}
@@ -84,13 +91,20 @@ SDL_GPUSampler* OtSampler::getSampler() {
 					? SDL_GPU_SAMPLERADDRESSMODE_MIRRORED_REPEAT
 					: SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE;
 
+		SDL_GPUSamplerAddressMode addressModeW =
+			(requestedAddressingW == Addressing::repeat)
+				? SDL_GPU_SAMPLERADDRESSMODE_REPEAT
+				: (requestedAddressingW == Addressing::mirror)
+					? SDL_GPU_SAMPLERADDRESSMODE_MIRRORED_REPEAT
+					: SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE;
+
 		SDL_GPUSamplerCreateInfo info{};
 		info.min_filter = filter;
 		info.mag_filter = filter;
 		info.mipmap_mode = requestedFilter == Filter::nearest ? SDL_GPU_SAMPLERMIPMAPMODE_NEAREST : SDL_GPU_SAMPLERMIPMAPMODE_LINEAR;
 		info.address_mode_u = addressModeX;
 		info.address_mode_v = addressModeY;
-		info.address_mode_w = addressModeX;
+		info.address_mode_w = addressModeW;
 		info.min_lod = minLod;
 		info.max_lod = maxLod;
 		info.max_anisotropy = requestedFilter == Filter::anisotropic ? 4.0f : 0.0f;
@@ -105,6 +119,7 @@ SDL_GPUSampler* OtSampler::getSampler() {
 		currentFilter = requestedFilter;
 		currentAddressingX = requestedAddressingX;
 		currentAddressingY = requestedAddressingY;
+		currentAddressingW = requestedAddressingW;
 	}
 
 	return sampler.get();

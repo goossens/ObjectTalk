@@ -41,17 +41,17 @@ public:
 
 	// render custom fields
 	inline bool customRendering(float itemWidth) override {
-		// static constexpr double ticks[] = {
-		// 	16.0, 31.0, 62.0, 125.0, 250.0, 500.0,
-		// 	1000.0, 2000.0, 4000.0, 8000.0, 16000.0
-		// };
+		static constexpr double ticks[] = {
+			12.3, 38.3, 65.5, 93.1, 120.4, 147.7,
+			174.9, 202.2, 229.5, 256.8, 284.0
+		};
 
-		// static constexpr char const * tickLabels[] = {
-		// 	"16",  "31",  "62",  "125", "250", "500",
-		// 	"1K", "2K",  "4K",  "8K",  "16K"
-		// };
+		static constexpr char const * tickLabels[] = {
+			"16",  "31",  "62",  "125", "250", "500",
+			"1K", "2K",  "4K",  "8K",  "16K"
+		};
 
-		// static constexpr int tickCount = sizeof(ticks) / sizeof(*ticks);
+		static constexpr int tickCount = sizeof(ticks) / sizeof(*ticks);
 
 		float newCustomW;
 		float newCustomH;
@@ -85,7 +85,7 @@ public:
 				std::copy(spectrogram.begin(), spectrogram.end() - W, spectrogram.begin() + W);
 
 				// resample and convert to dBFS
-				for (size_t i = 0; i < W; i++) {
+				for (size_t i = 0; i < W - 1; i++) {
 					const auto& m = logMap[i];
 					auto value = magnitudes[m.bin0] * (1.0f - m.frac) + magnitudes[m.bin1] * m.frac;
 					spectrogram[i] = OtAudioUtilities::linearToDbfs(value);
@@ -93,11 +93,8 @@ public:
 
 				// display spectrogram
 				ImGui::PushFont(nullptr, ImGui::GetTextLineHeight() - 4.0f);
-				// ImPlot::SetupAxisScale(ImAxis_X1, ImPlotScale_Log10);
-				// ImPlot::SetupAxisLimits(ImAxis_X1, fMin, fMax, ImGuiCond_Always);
 				ImPlot::SetupAxisLimits(ImAxis_Y1, 0.0, H);
-				// ImPlot::SetupAxisTicks(ImAxis_X1, ticks, tickCount, tickLabels);
-				ImPlot::SetupAxis(ImAxis_X1, nullptr, ImPlotAxisFlags_NoTickLabels);
+				ImPlot::SetupAxisTicks(ImAxis_X1, ticks, tickCount, tickLabels);
 				ImPlot::SetupAxis(ImAxis_Y1, nullptr, ImPlotAxisFlags_NoTickLabels);
 				ImPlot::PushColormap(ImPlotColormap_Viridis);
 
@@ -107,8 +104,8 @@ public:
 					H, W,
 					-60.0, 0.0,
 					nullptr,
-					ImPlotPoint(fMin, 0.0),
-					ImPlotPoint(fMax, H));
+					ImPlotPoint(0.0, 0.0),
+					ImPlotPoint(W, H));
 
 				ImPlot::PopColormap();
 				ImPlot::EndPlot();

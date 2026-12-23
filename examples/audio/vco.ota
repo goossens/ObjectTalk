@@ -87,8 +87,8 @@
 			"peak3Q": 40.0,
 			"title": "Parametric EQ",
 			"type": "Parametric EQ",
-			"x": 599.0,
-			"y": 160.0
+			"x": 597.0,
+			"y": 278.0
 		},
 		{
 			"id": 1460307938,
@@ -179,6 +179,23 @@
 			"type": "Tuner",
 			"x": 1071.0,
 			"y": 213.0
+		},
+		{
+			"id": 1222255248,
+			"inputs": [
+				{
+					"attenuation": 1.0,
+					"id": 1097242319,
+					"name": "Input",
+					"type": "mono"
+				}
+			],
+			"on": true,
+			"outputs": [],
+			"title": "Spectrogram",
+			"type": "Spectrogram",
+			"x": 597.0,
+			"y": 12.0
 		}
 	],
 	"metadata": {},
@@ -217,6 +234,11 @@
 			"from": 2212498092,
 			"id": 1926255919,
 			"to": 3900137857
+		},
+		{
+			"from": 410275450,
+			"id": 2178011184,
+			"to": 1097242319
 		}
 	]
 }

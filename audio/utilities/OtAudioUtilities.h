@@ -50,6 +50,16 @@ public:
 		return 440.0f * std::pow(2.0f, (semitonesAway / 12.0f));
 	}
 
+	static inline float midiVelocityToVolume(int velocity) {
+		float normalized = std::clamp(static_cast<int>(velocity), 1, 127) / 127.0f;
+		return normalized * normalized;
+	}
+
+	static inline float midiVelocityToDbfs(int velocity) {
+		float normalized = std::clamp(static_cast<int>(velocity), 1, 127) / 127.0f;
+		return linearToDbfs(normalized);
+	}
+
 	static inline int frequencyToClosestMidiNote(float frequency) {
 		auto note = std::log2(frequency / 440.0f) * 12.0f + 69.0f;
 		auto midiNote = static_cast<int>(std::round(note));

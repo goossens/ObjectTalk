@@ -191,7 +191,7 @@ private:
 		voice.note = note;
 		voice.velocity = velocity;
 		voice.frequency = OtAudioUtilities::midiNoteToFrequency(note);
-		voice.volume = static_cast<float>(velocity) / 127.0f;
+		voice.volume = OtAudioUtilities::midiVelocityToVolume(velocity);;
 		voice.active = true;
 
 		auto parameters = this->getParameters();

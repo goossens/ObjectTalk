@@ -47,6 +47,7 @@ In case User Interface (UI) modules are included, we also use:
 * [pffft](https://bitbucket.org/jpommier/pffft/src/master/) - a Pretty Fast FFT by Julien Pommier released under the [BSD License](https://opensource.org/license/bsd-3-clause).
 * [FFTConvolver](https://github.com/HiFi-LoFi/FFTConvolver) - a C++ library for highly efficient convolution of audio data by [HiFi-LoFi](https://github.com/HiFi-LoFi) released under the [MIT license](https://opensource.org/licenses/MIT).
 * [MidiFile](https://github.com/craigsapp/midifile) - library of C++ classes for reading/writing Standard MIDI files developed by [Craig Stuart Sapp](https://github.com/craigsapp) released under the released under the [2-Clause BSD License](https://opensource.org/license/bsd-2-clause).
+* [Music Synthesizer For Android (MSFA)](https://codeberg.org/dcoredump/Synth_Dexed/) - DX7 synthesizer library extracted from [Synth_Dexed](https://codeberg.org/dcoredump/Synth_Dexed) released under the [Apache License 2.0](http://www.apache.org/licenses/LICENSE-2.0).
 
 ## Algorithms
 

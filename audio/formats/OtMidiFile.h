@@ -28,10 +28,10 @@
 
 class OtMidiFile {
 public:
-	// load the specified MIDI midi
+	// load the specified MIDI file
 	void load(const std::string& path);
 
-	// clear the MIDI midi
+	// clear the MIDI file
 	void clear();
 
 	// get information

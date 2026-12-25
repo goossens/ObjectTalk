@@ -13,6 +13,7 @@
 //
 
 #include <array>
+#include <cstdint>
 #include <string>
 
 
@@ -22,7 +23,13 @@
 
 class OtDx7Sysex {
 public:
-	// load the specified file
+	// constructor
+	OtDx7Sysex() { reset(); }
+
+	// reset all data
+	void reset();
+
+	// load from specified file
 	void load(const std::string& path);
 
 	// configuration
@@ -69,6 +76,7 @@ public:
 		uint8_t pitchModSens;		// 143:     Pitch Mod Sensitivity (0-7)
 		uint8_t transpose;			// 144:     Transpose (0-48, 24 = C3)
 		char	name[10]; 			// 145-154: 10-char ASCII Patch Name (not null-terminated!)
+		uint8_t terminator;			// 155		null terminator
 
 		// get specified operator
 		inline const Operator& getOperator(size_t index) { return op[5 - index]; }
@@ -98,7 +106,7 @@ public:
 
 private:
 	// data
-	std::array<uint8_t, fileSize> data;
+	std::array<uint8_t, fileSize> fileData;
 	std::array<Voice, numberOfVoices> voices;
 
 	// file header

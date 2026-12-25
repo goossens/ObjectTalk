@@ -92,7 +92,8 @@ void OtAudio::provideSignal(OtAudioBuffer& buffer) {
 					auto size = pin->audioBuffer->size();
 
 					for (size_t i = 0; i < size; i++) {
-						*p++ = OtAudioUtilities::tune(*p, pin->tuning);
+						*p = OtAudioUtilities::tune(*p, pin->tuning);
+						p++;
 					}
 				}
 

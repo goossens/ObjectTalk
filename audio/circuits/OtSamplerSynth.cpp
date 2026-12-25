@@ -44,16 +44,16 @@ struct OtSamplerSynth {
 
 struct OtSamplerSynthVoice : public OtInstrumentVoice<OtSamplerSynth> {
 	// handle new note on this voice
-	void onStart(Parameters& parameters) override {
+	void onStart(Parameters& pars) override {
 		offset = 0.0f;
-		end = static_cast<float>(parameters.samples->getSampleCount());
-		dt = frequency == 0.0f ? 1.0f : frequency / parameters.samples->getRootFrequency();
+		end = static_cast<float>(pars.samples->getSampleCount());
+		dt = frequency == 0.0f ? 1.0f : frequency / pars.samples->getRootFrequency();
 	}
 
 	// get the next batch of samples
-	void getSamples(Parameters& parameters, OtAudioBuffer& buffer) override {
+	void getSamples(Parameters& pars, OtAudioBuffer& buffer) override {
 		for (size_t i = 0; i < buffer.size(); i++) {
-			buffer(0, i) = parameters.samples->get(offset);
+			buffer(0, i) = pars.samples->get(offset);
 			offset += dt;
 		}
 	}
